@@ -4204,7 +4204,7 @@ function getUser() {
 //  TABS
 // ══════════════════════════════════════════════
 function goTab(t) {
-  ['orcamento','historico','financeiro','agenda','produtos','clientes','ponto','contratos','usuarios','licenca','camera'].forEach(p => {
+  ['orcamento','historico','financeiro','agenda','cronograma','produtos','clientes','ponto','contratos','usuarios','licenca','camera'].forEach(p => {
     const pan = document.getElementById('panel-'+p);
     if (pan) pan.classList.toggle('active', p===t);
     const tab = document.getElementById('tab-'+p);
