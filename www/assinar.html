@@ -2809,18 +2809,43 @@ WhatsApp: ${d.tel || d.t || '_________________________________'}`;
     }
   }
 
-  if (!contratoId) {
+  if (!contratoId && !osParam) {
     mostrarErro('Link inválido ou expirado. Solicite um novo link via WhatsApp.');
     return;
   }
 
-  fetch('/api/contrato?id=' + encodeURIComponent(contratoId))
+  const queryContrato = contratoId
+    ? ('id=' + encodeURIComponent(contratoId))
+    : ('os=' + encodeURIComponent(osParam));
+
+  fetch('/api/contrato?' + queryContrato)
     .then(r => r.json().then(data => ({ ok: r.ok, data })))
     .then(({ ok, data }) => {
       if (!ok) throw new Error(data.error || 'Erro ao carregar proposta.');
       renderizarProposta(data);
     })
     .catch(err => {
+      // Fallback local se tiver sdv_ordens no mesmo dispositivo e osParam informado
+      if (osParam) {
+        try {
+          const numLimpo = String(osParam).replace(/\D/g, '');
+          const ordens = JSON.parse(localStorage.getItem('sdv_ordens') || '[]');
+          const o = ordens.find(x => String(x.numero || '').replace(/\D/g, '') === numLimpo);
+          if (o) {
+            const jaAssinadoInfo = verificarSeOsJaAssinada(o.numero || osParam, o);
+            renderizarProposta({
+              numero_os: o.numero || osParam,
+              cliente_nome: o.nome || o.cliente || 'Cliente',
+              cliente_tel: o.fone || o.tel || '',
+              texto: o.texto_contrato || montarTextoContrato(o),
+              assinado: !!jaAssinadoInfo,
+              assinante_nome: jaAssinadoInfo ? jaAssinadoInfo.assinante_nome : '',
+              assinado_em: jaAssinadoInfo ? jaAssinadoInfo.assinado_em : ''
+            });
+            return;
+          }
+        } catch (_) {}
+      }
       let msg = err.message || 'Erro ao carregar proposta.';
       if (msg.includes('fetch failed')) {
         msg = 'Servidor temporariamente indisponível. Entre em contato via WhatsApp com a SD Vidros.';

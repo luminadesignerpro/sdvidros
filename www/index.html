@@ -7096,8 +7096,9 @@ function enviarLinkAssinarComDedo(id) {
   if (!o) return;
   const numLimpo = String(o.numero || "").replace(/\D/g, "");
   const lic = (typeof obterLicencaAtiva === "function") ? obterLicencaAtiva() : { id: "sdvidros", nome: "SD Vidros" };
-  const empId = lic.id || "sdmoveis";
-  const urlAssinatura = `https://sdvidros.vercel.app/assinar.html?os=${numLimpo}&empresa=${encodeURIComponent(empId)}`;
+  const empId = lic.id || "sdvidros";
+  const dParam = (typeof gerarParametroD === "function") ? gerarParametroD(o) : "";
+  const urlAssinatura = `https://sdvidros.vercel.app/assinar.html?os=${encodeURIComponent(numLimpo)}${dParam ? `&d=${dParam}` : ""}&empresa=${encodeURIComponent(empId)}`;
   const msg = `*${lic.nome} - Assinatura Digital da O.S.*\n\nOlá, *${o.nome || "Cliente"}*!\nPara assinar sua Ordem de Serviço *#${o.numero}* desenhando com o dedo na tela do seu celular, toque no link seguro abaixo:\n\n👉 ${urlAssinatura}\n\nSua assinatura será registrada e anexada automaticamente!`;
   
   let fone = String(o.fone || o.tel || "").replace(/\D/g, "");
