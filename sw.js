@@ -1,7 +1,7 @@
 // Service Worker Oficial SD Vidros & SD Móveis Projetados
 // Suporte a PWA, Cache Offline e Alarme de Ponto em Segundo Plano (Mesmo com o App Fechado)
 
-const CACHE_NAME = 'sdv-pwa-v2.6';
+const CACHE_NAME = 'sdv-pwa-v2.7';
 const ASSETS_CACHE = [
   '/',
   '/index.html',
@@ -35,12 +35,36 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(self.clients.claim());
+  e.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+      )
+    ).then(() => self.clients.claim())
+  );
 });
 
 // Interceptador Fetch: Obrigatório para critérios de instalação PWA no Chrome / Android
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+
+  const url = new URL(e.request.url);
+  const isHtmlOrNav = e.request.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html');
+
+  if (isHtmlOrNav) {
+    // Network-First para HTML/navegação: garante que atualizações apareçam na hora no celular e PC
+    e.respondWith(
+      fetch(e.request, { cache: 'no-store' }).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, responseToCache));
+        }
+        return networkResponse;
+      }).catch(() => caches.match(e.request))
+    );
+    return;
+  }
+
   e.respondWith(
     caches.match(e.request).then((cachedResponse) => {
       if (cachedResponse) {
