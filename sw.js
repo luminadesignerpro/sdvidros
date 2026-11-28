@@ -1,7 +1,7 @@
 // Service Worker Oficial SD Vidros & SD Móveis Projetados
 // Suporte a PWA, Cache Offline e Alarme de Ponto em Segundo Plano (Mesmo com o App Fechado)
 
-const CACHE_NAME = 'sdv-pwa-v2.5';
+const CACHE_NAME = 'sdv-pwa-v2.6';
 const ASSETS_CACHE = [
   '/',
   '/index.html',

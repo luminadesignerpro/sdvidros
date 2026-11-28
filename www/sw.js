@@ -1,7 +1,7 @@
-// Service Worker Oficial SD Vidros & SD Móveis Projetados
+﻿// Service Worker Oficial SD Vidros & SD MÃ³veis Projetados
 // Suporte a PWA, Cache Offline e Alarme de Ponto em Segundo Plano (Mesmo com o App Fechado)
 
-const CACHE_NAME = 'sdv-pwa-v2.5';
+const CACHE_NAME = 'sdv-pwa-v2.6';
 const ASSETS_CACHE = [
   '/',
   '/index.html',
@@ -16,9 +16,9 @@ const ASSETS_CACHE = [
 
 let alarmesPontoConfig = [
   { hora: '08:00', label: 'Entrada no Trabalho' },
-  { hora: '12:00', label: 'Saída para Almoço' },
-  { hora: '13:00', label: 'Retorno do Almoço' },
-  { hora: '17:00', label: 'Saída / Fim de Expediente' }
+  { hora: '12:00', label: 'SaÃ­da para AlmoÃ§o' },
+  { hora: '13:00', label: 'Retorno do AlmoÃ§o' },
+  { hora: '17:00', label: 'SaÃ­da / Fim de Expediente' }
 ];
 let colaboradorNome = 'Colaborador';
 let alarmesDisparadosHoje = {};
@@ -38,7 +38,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(self.clients.claim());
 });
 
-// Interceptador Fetch: Obrigatório para critérios de instalação PWA no Chrome / Android
+// Interceptador Fetch: ObrigatÃ³rio para critÃ©rios de instalaÃ§Ã£o PWA no Chrome / Android
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
@@ -78,7 +78,7 @@ self.addEventListener('message', (e) => {
     if (typeof e.data.tocarDomingo === 'boolean') tocarDomingoConfig = e.data.tocarDomingo;
     if (e.data.nome) colaboradorNome = e.data.nome;
     if (e.data.testar) {
-      dispararNotificacaoAlarme('Teste de Alarme de Ponto', 'O alarme do ponto está ativo e tocará ' + antecedenciaMinConfig + ' minutos antes de cada turno mesmo com o aplicativo fechado!');
+      dispararNotificacaoAlarme('Teste de Alarme de Ponto', 'O alarme do ponto estÃ¡ ativo e tocarÃ¡ ' + antecedenciaMinConfig + ' minutos antes de cada turno mesmo com o aplicativo fechado!');
     }
   }
 });
@@ -90,7 +90,7 @@ self.addEventListener('periodicsync', (e) => {
   }
 });
 
-// Notificação Clicada -> Abre o portal na tela de ponto
+// NotificaÃ§Ã£o Clicada -> Abre o portal na tela de ponto
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const urlToOpen = e.notification.data && e.notification.data.url ? e.notification.data.url : '/funcionario.html?aba=ponto';
@@ -117,7 +117,7 @@ function checarHorarioAtual() {
   if (!alarmesDisparadosHoje[dia]) alarmesDisparadosHoje = { [dia]: {} };
 
   const diaSem = agora.getDay();
-  // Respeita a escolha do usuário para Sábado e Domingo
+  // Respeita a escolha do usuÃ¡rio para SÃ¡bado e Domingo
   if (diaSem === 6 && !tocarSabadoConfig) return;
   if (diaSem === 0 && !tocarDomingoConfig) return;
 
@@ -132,10 +132,10 @@ function checarHorarioAtual() {
     const chaveAlarme = `${dia}_${item.hora}`;
     if (minTotaisAgora >= minAlarme && minTotaisAgora <= minAlarme + 2 && !alarmesDisparadosHoje[dia][chaveAlarme]) {
       alarmesDisparadosHoje[dia][chaveAlarme] = true;
-      const avisoMin = antecedenciaMinConfig > 0 ? `Faltam ${antecedenciaMinConfig} minutos para` : 'Horário de';
+      const avisoMin = antecedenciaMinConfig > 0 ? `Faltam ${antecedenciaMinConfig} minutos para` : 'HorÃ¡rio de';
       dispararNotificacaoAlarme(
-        `⏰ Alarme de Ponto: ${item.label} (${item.hora})`,
-        `Atenção ${colaboradorNome}! ${avisoMin} o seu horário de ${item.label}. Toque aqui para registrar o ponto agora.`
+        `â° Alarme de Ponto: ${item.label} (${item.hora})`,
+        `AtenÃ§Ã£o ${colaboradorNome}! ${avisoMin} o seu horÃ¡rio de ${item.label}. Toque aqui para registrar o ponto agora.`
       );
     }
   });
@@ -154,10 +154,11 @@ function dispararNotificacaoAlarme(titulo, corpo) {
       url: '/funcionario.html?aba=ponto&origem=alarme'
     },
     actions: [
-      { action: 'registrar', title: '⏱️ Bater Ponto Agora' }
+      { action: 'registrar', title: 'â±ï¸ Bater Ponto Agora' }
     ]
   });
 }
 
-// Loop periódico em background do Service Worker
+// Loop periÃ³dico em background do Service Worker
 setInterval(checarHorarioAtual, 30000);
+
