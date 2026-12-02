@@ -633,7 +633,7 @@
     <div class="field">
       <label>NOME DA EMPRESA</label>
       <div class="input-wrap">
-        <input id="gestao-empresa-nome" type="text" placeholder="Ex: SD Vidros ou SD Móveis">
+        <input id="gestao-empresa-nome" type="text" autocomplete="off" placeholder="Ex: SD Vidros ou SD Móveis">
       </div>
     </div>
 
@@ -1428,6 +1428,13 @@
       } else {
         let mudou = false;
         lista.forEach(l => {
+          if (l.id === 'sdvidros') {
+            l.tipoContrato = 'vidros';
+            if (l.nome !== 'SD Vidros') {
+              l.nome = 'SD Vidros';
+              mudou = true;
+            }
+          }
           const isMoveis = l.id === 'sdmoveis' || l.tipoContrato === 'moveis' || (l.nome && (l.nome.toLowerCase().includes('moveis') || l.nome.toLowerCase().includes('móve')));
           if (isMoveis) {
             l.tipoContrato = 'moveis';

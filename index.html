@@ -980,6 +980,10 @@
         const lista = JSON.parse(localStorage.getItem('sdv_licencas') || '[]');
         const lic = lista.find(l => l.id === idAtivo);
         if (lic) {
+          if (lic.id === 'sdvidros' && lic.nome !== 'SD Vidros') {
+            lic.nome = 'SD Vidros';
+            try { localStorage.setItem('sdv_licencas', JSON.stringify(lista)); } catch(_) {}
+          }
           const bImg = document.getElementById('banner-img-main');
           const cBrand = document.getElementById('banner-custom-brand');
           const lOverlay = document.getElementById('empresa-logo-overlay');
@@ -2221,7 +2225,7 @@
       <div class="field-row">
         <div class="field">
           <label>Nome Fantasia da Empresa *</label>
-          <input id="lic-nome" placeholder="Ex: SD Vidros ou SD Móveis Projetados" />
+          <input id="lic-nome" autocomplete="off" placeholder="Ex: SD Vidros ou SD Móveis Projetados" />
         </div>
         <div class="field">
           <label>Segmento / Ramo de Atuação *</label>
@@ -3582,6 +3586,13 @@ function obterLicencas() {
     } else {
       let mudou = false;
       lista.forEach(l => {
+        if (l.id === 'sdvidros') {
+          l.tipoContrato = 'vidros';
+          if (l.nome !== 'SD Vidros') {
+            l.nome = 'SD Vidros';
+            mudou = true;
+          }
+        }
         const isMoveis = l.id === 'sdmoveis' || l.tipoContrato === 'moveis' || (l.nome && (l.nome.toLowerCase().includes('moveis') || l.nome.toLowerCase().includes('móve')));
         if (isMoveis) {
           l.tipoContrato = 'moveis';
