@@ -1255,15 +1255,16 @@
   }
 
   function getUsers() {
+    const def = [{ id: 1, username: 'admin', nome: 'Administrador', senha: 'admin123', ativo: true, role: 'admin' }];
     try {
       const u = localStorage.getItem('sdv_users');
-      if (!u) {
-        const def = [{ id: 1, username: 'admin', nome: 'Administrador', senha: 'admin123', ativo: true, role: 'admin' }];
+      const parsed = u ? JSON.parse(u) : null;
+      if (!Array.isArray(parsed) || !parsed.length) {
         localStorage.setItem('sdv_users', JSON.stringify(def));
         return def;
       }
-      return JSON.parse(u);
-    } catch { return []; }
+      return parsed;
+    } catch { return def; }
   }
 
   document.getElementById('l-user').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('l-senha').focus(); });
@@ -1345,13 +1346,6 @@
     if (b2) b2.disabled = true;
     try { if (navigator.vibrate) navigator.vibrate(40); } catch (_) {}
 
-    // Suporte WebAuthn
-    if (!window.PublicKeyCredential || !navigator.credentials) {
-      resetarBotoesBio();
-      mostrarMsg('❌ Biometria não suportada neste navegador. Use usuário e senha.', 'err');
-      return;
-    }
-
     const user = _obterUsuarioBio();
     if (!user) {
       resetarBotoesBio();
@@ -1374,13 +1368,18 @@
     const btn = document.getElementById('btn-login');
     btn.disabled = true; btn.textContent = 'Verificando...';
     setTimeout(async () => {
-      const users = getUsers();
-      const user = users.find(u => u.username === username && u.senha === senha && u.ativo);
-      if (user) {
-        await ativarBiometriaParaUsuario(user);
-        concluirLogin(user, false);
-      } else {
-        mostrarMsg('❌ Usuário ou senha incorretos.', 'err');
+      try {
+        const users = getUsers();
+        const user = users.find(u => u.username === username && u.senha === senha && u.ativo);
+        if (user) {
+          await ativarBiometriaParaUsuario(user);
+          concluirLogin(user, false);
+        } else {
+          mostrarMsg('❌ Usuário ou senha incorretos.', 'err');
+          btn.disabled = false; btn.textContent = 'Entrar no Sistema';
+        }
+      } catch (err) {
+        mostrarMsg('❌ Erro ao entrar. Tente novamente.', 'err');
         btn.disabled = false; btn.textContent = 'Entrar no Sistema';
       }
     }, 350);
@@ -2615,6 +2614,7 @@
         btnBio.style.borderColor = 'rgba(201, 168, 76, 0.8)';
         btnBio.style.boxShadow = '0 0 20px rgba(201, 168, 76, 0.2)';
       }
+    }
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(function() {});
     }

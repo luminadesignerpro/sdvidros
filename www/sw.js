@@ -1,7 +1,7 @@
 // Service Worker Oficial SD Vidros & SD Móveis Projetados
 // Suporte a PWA, Cache Offline e Alarme de Ponto em Segundo Plano (Mesmo com o App Fechado)
 
-const CACHE_NAME = 'sdv-pwa-v2.7';
+const CACHE_NAME = 'sdv-pwa-v2.8';
 const ASSETS_CACHE = [
   '/',
   '/index.html',
@@ -30,7 +30,7 @@ let tocarDomingoConfig = false;
 self.addEventListener('install', (e) => {
   self.skipWaiting();
   e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_CACHE).catch(() => {}))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_CACHE).catch(() => { }))
   );
 });
 
@@ -72,7 +72,7 @@ self.addEventListener('fetch', (e) => {
           if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
             caches.open(CACHE_NAME).then((cache) => cache.put(e.request, networkResponse));
           }
-        }).catch(() => {});
+        }).catch(() => { });
         return cachedResponse;
       }
       return fetch(e.request).then((response) => {
