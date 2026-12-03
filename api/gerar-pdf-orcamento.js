@@ -43,6 +43,13 @@ function wrapText(text, font, size, maxWidth) {
   return lines.length ? lines : [''];
 }
 
+function parseNum(v) {
+  if (typeof v === 'number') return isNaN(v) ? 0 : v;
+  const s = String(v || '').replace(/[R$\s]/g, '').replace(/\./g, '').replace(',', '.');
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+
 function formatMoney(val) {
   if (val == null) return '0,00';
   let str = String(val).replace('R$', '').trim();
@@ -214,33 +221,32 @@ async function gerarPdfOrcamento(dados, fetchLogo, empInfo) {
   }
 
   // ---------------- 4. TABELA DE ITENS & SERVIÇOS ----------------
-  const tableHeaderY = clientCardBoxY - 14;
   const tableHeaderH = 19;
+  const desenharCabecalhoTabela = (pg, yTop) => {
+    pg.drawRectangle({
+      x: MARGIN_X,
+      y: yTop - tableHeaderH,
+      width: CONTENT_W,
+      height: tableHeaderH,
+      color: DARK
+    });
+    pg.drawText('DESCRIÇÃO DO PRODUTO / SERVIÇO', { x: MARGIN_X + 8, y: yTop - 13, size: 7, font: fontBold, color: WHITE });
+    pg.drawText('MEDIDAS (L x A)', { x: MARGIN_X + 250, y: yTop - 13, size: 7, font: fontBold, color: WHITE });
+    pg.drawText('ÁREA (M²)', { x: MARGIN_X + 338, y: yTop - 13, size: 7, font: fontBold, color: WHITE });
+    pg.drawText('QTD', { x: MARGIN_X + 395, y: yTop - 13, size: 7, font: fontBold, color: WHITE });
+    pg.drawText('VL. UNIT (R$)', { x: MARGIN_X + 434, y: yTop - 13, size: 7, font: fontBold, color: WHITE });
+    pg.drawText('TOTAL (R$)', { x: MARGIN_X + 486, y: yTop - 13, size: 7, font: fontBold, color: WHITE });
+    return yTop - tableHeaderH;
+  };
 
-  // Barra de cabeçalho da tabela escura e elegante
-  page.drawRectangle({
-    x: MARGIN_X,
-    y: tableHeaderY - tableHeaderH,
-    width: CONTENT_W,
-    height: tableHeaderH,
-    color: DARK
-  });
-
-  page.drawText('ITEM', { x: MARGIN_X + 6, y: tableHeaderY - 13, size: 7, font: fontBold, color: WHITE });
-  page.drawText('DESCRIÇÃO DO PRODUTO / SERVIÇO', { x: MARGIN_X + 30, y: tableHeaderY - 13, size: 7, font: fontBold, color: WHITE });
-  page.drawText('MEDIDAS (L x A)', { x: MARGIN_X + 248, y: tableHeaderY - 13, size: 7, font: fontBold, color: WHITE });
-  page.drawText('ÁREA (M²)', { x: MARGIN_X + 322, y: tableHeaderY - 13, size: 7, font: fontBold, color: WHITE });
-  page.drawText('QTD', { x: MARGIN_X + 374, y: tableHeaderY - 13, size: 7, font: fontBold, color: WHITE });
-  page.drawText('VL. UNIT (R$)', { x: MARGIN_X + 418, y: tableHeaderY - 13, size: 7, font: fontBold, color: WHITE });
-  page.drawText('TOTAL (R$)', { x: MARGIN_X + 478, y: tableHeaderY - 13, size: 7, font: fontBold, color: WHITE });
-
-  let curY = tableHeaderY - tableHeaderH;
+  let curPage = page;
+  let curY = desenharCabecalhoTabela(curPage, clientCardBoxY - 14);
   const itensList = Array.isArray(itens) && itens.length ? itens : [];
 
   if (!itensList.length) {
     const rowH = 26;
     curY -= rowH;
-    page.drawRectangle({
+    curPage.drawRectangle({
       x: MARGIN_X,
       y: curY,
       width: CONTENT_W,
@@ -249,72 +255,105 @@ async function gerarPdfOrcamento(dados, fetchLogo, empInfo) {
       borderColor: BORDER,
       borderWidth: 0.6
     });
-    page.drawText('01', { x: MARGIN_X + 8, y: curY + 9, size: 7.5, font: fontBold, color: GRAY });
     const itemPadrao = empInfo.ehMoveis ? 'MÓVEIS PLANEJADOS & MARCENARIA SOB MEDIDA' : 'SERVIÇOS DE VIDRAÇARIA E ESQUADRIAS DE ALUMÍNIO';
-    page.drawText(itemPadrao, { x: MARGIN_X + 30, y: curY + 9, size: 7.5, font: fontBold, color: DARK });
-    page.drawText('Sob Medida', { x: MARGIN_X + 248, y: curY + 9, size: 7.5, font: fontRegular, color: GRAY });
-    page.drawText('-', { x: MARGIN_X + 332, y: curY + 9, size: 7.5, font: fontRegular, color: GRAY });
-    page.drawText('1 UND', { x: MARGIN_X + 374, y: curY + 9, size: 7.5, font: fontRegular, color: DARK });
+    curPage.drawText(itemPadrao, { x: MARGIN_X + 8, y: curY + 9, size: 7.5, font: fontBold, color: DARK });
+    curPage.drawText('Sob Medida', { x: MARGIN_X + 250, y: curY + 9, size: 7.5, font: fontRegular, color: GRAY });
+    curPage.drawText('-', { x: MARGIN_X + 350, y: curY + 9, size: 7.5, font: fontRegular, color: GRAY });
+    curPage.drawText('1 UND', { x: MARGIN_X + 395, y: curY + 9, size: 7.5, font: fontRegular, color: DARK });
 
     const valTot = formatMoney(total);
-    page.drawText(valTot, { x: MARGIN_X + 418, y: curY + 9, size: 7.5, font: fontRegular, color: DARK });
-    page.drawText(valTot, { x: MARGIN_X + 478, y: curY + 9, size: 8, font: fontBold, color: DARK });
+    curPage.drawText(valTot, { x: MARGIN_X + 438, y: curY + 9, size: 7.5, font: fontRegular, color: DARK });
+    curPage.drawText(valTot, { x: MARGIN_X + 488, y: curY + 9, size: 8, font: fontBold, color: DARK });
   } else {
-    itensList.forEach((it, idx) => {
-      let descTxt = String(it.desc || '').toUpperCase();
-      if (it.cor) descTxt += ` (${String(it.cor).toUpperCase()})`;
-
-      const descLines = wrapText(descTxt, fontRegular, 7.5, 210);
-      const rowH = Math.max(24, descLines.length * 11 + 10);
-      curY -= rowH;
-
-      // Fundo alternado
-      page.drawRectangle({
-        x: MARGIN_X,
-        y: curY,
-        width: CONTENT_W,
-        height: rowH,
-        color: idx % 2 === 0 ? WHITE : ROW_ALT,
-        borderColor: BORDER,
-        borderWidth: 0.5
-      });
-
-      // Item #
-      const numItemStr = String(idx + 1).padStart(2, '0');
-      page.drawText(numItemStr, { x: MARGIN_X + 8, y: curY + rowH - 13, size: 7.5, font: fontBold, color: GRAY });
-
-      // Descrição do item
-      descLines.forEach((l, lIdx) => {
-        page.drawText(l, { x: MARGIN_X + 30, y: curY + rowH - 13 - (lIdx * 10), size: 7.5, font: lIdx === 0 ? fontBold : fontRegular, color: DARK });
-      });
-
-      // Medidas
-      let medTxt = '-';
-      if (it.larg && it.alt) {
-        medTxt = `${it.larg} x ${it.alt} m`;
+    const gruposAmb = [];
+    const mapaGrupos = new Map();
+    itensList.forEach(it => {
+      const ambNome = String(it.ambiente || '').trim();
+      const chave = ambNome || '__GERAL__';
+      if (!mapaGrupos.has(chave)) {
+        const g = { nome: ambNome, itens: [] };
+        mapaGrupos.set(chave, g);
+        gruposAmb.push(g);
       }
-      page.drawText(medTxt, { x: MARGIN_X + 248, y: curY + rowH - 13, size: 7.5, font: fontRegular, color: DARK });
+      mapaGrupos.get(chave).itens.push(it);
+    });
 
-      // Área m²
-      let m2Txt = '-';
-      if (it.m2) {
-        const numM2 = parseFloat(String(it.m2).replace(',', '.'));
-        if (!isNaN(numM2) && numM2 > 0) {
-          m2Txt = String(it.m2).replace('m²', '').trim() + ' m²';
+    const exibirCabecalhoAmbiente = gruposAmb.some(g => !!g.nome);
+    const AMB_BG = rgb(0.11, 0.14, 0.21);
+
+    gruposAmb.forEach(grupo => {
+      if (exibirCabecalhoAmbiente) {
+        const ambH = 18;
+        if (curY - ambH < 70) {
+          curPage = pdfDoc.addPage([PAGE_W, PAGE_H]);
+          curPage.drawRectangle({ x: MARGIN_X, y: PAGE_H - 24, width: CONTENT_W, height: 3.5, color: GOLD });
+          curY = desenharCabecalhoTabela(curPage, PAGE_H - 36);
         }
+        curY -= ambH;
+        curPage.drawRectangle({
+          x: MARGIN_X,
+          y: curY,
+          width: CONTENT_W,
+          height: ambH,
+          color: AMB_BG
+        });
+        const tituloAmb = sanitizePdf(`AMBIENTE: ${(grupo.nome || 'GERAL').toUpperCase()}`);
+        const subAmb = grupo.itens.reduce((acc, x) => acc + parseNum(x.total), 0);
+        const subAmbTxt = `SUBTOTAL: R$ ${formatMoney(subAmb)}`;
+        curPage.drawText(tituloAmb, { x: MARGIN_X + 8, y: curY + 6, size: 7.5, font: fontBold, color: GOLD });
+        curPage.drawText(subAmbTxt, { x: MARGIN_X + CONTENT_W - 8 - fontBold.widthOfTextAtSize(subAmbTxt, 7.5), y: curY + 6, size: 7.5, font: fontBold, color: WHITE });
       }
-      page.drawText(m2Txt, { x: MARGIN_X + 322, y: curY + rowH - 13, size: 7.5, font: fontRegular, color: DARK });
 
-      // Quantidade
-      page.drawText(`${it.qtd || 1} UND`, { x: MARGIN_X + 374, y: curY + rowH - 13, size: 7.5, font: fontRegular, color: DARK });
+      grupo.itens.forEach((it, idx) => {
+        let descTxt = String(it.desc || '').toUpperCase();
+        if (it.cor) descTxt += ` (${String(it.cor).toUpperCase()})`;
 
-      // Valor unitário
-      const vUnitTxt = formatMoney(it.v_unit);
-      page.drawText(vUnitTxt, { x: MARGIN_X + 418, y: curY + rowH - 13, size: 7.5, font: fontRegular, color: DARK });
+        const descLines = wrapText(descTxt, fontRegular, 7.5, 230);
+        const rowH = Math.max(22, descLines.length * 11 + 9);
+        if (curY - rowH < 52) {
+          curPage = pdfDoc.addPage([PAGE_W, PAGE_H]);
+          curPage.drawRectangle({ x: MARGIN_X, y: PAGE_H - 24, width: CONTENT_W, height: 3.5, color: GOLD });
+          curY = desenharCabecalhoTabela(curPage, PAGE_H - 36);
+        }
+        curY -= rowH;
 
-      // Valor total do item
-      const vTotTxt = formatMoney(it.total);
-      page.drawText(vTotTxt, { x: MARGIN_X + 478, y: curY + rowH - 13, size: 7.8, font: fontBold, color: DARK });
+        curPage.drawRectangle({
+          x: MARGIN_X,
+          y: curY,
+          width: CONTENT_W,
+          height: rowH,
+          color: idx % 2 === 0 ? WHITE : ROW_ALT,
+          borderColor: BORDER,
+          borderWidth: 0.5
+        });
+
+        descLines.forEach((l, lIdx) => {
+          curPage.drawText(l, { x: MARGIN_X + 8, y: curY + rowH - 12 - (lIdx * 10), size: 7.5, font: lIdx === 0 ? fontBold : fontRegular, color: DARK });
+        });
+
+        let medTxt = '-';
+        if (it.larg && it.alt) {
+          medTxt = `${it.larg} x ${it.alt} m`;
+        }
+        curPage.drawText(medTxt, { x: MARGIN_X + 250, y: curY + rowH - 13, size: 7.5, font: fontRegular, color: DARK });
+
+        let m2Txt = '-';
+        if (it.m2) {
+          const numM2 = parseFloat(String(it.m2).replace(',', '.'));
+          if (!isNaN(numM2) && numM2 > 0) {
+            m2Txt = String(it.m2).replace('m²', '').trim() + ' m²';
+          }
+        }
+        curPage.drawText(m2Txt, { x: MARGIN_X + 338, y: curY + rowH - 13, size: 7.5, font: fontRegular, color: DARK });
+
+        curPage.drawText(`${it.qtd || 1} UND`, { x: MARGIN_X + 395, y: curY + rowH - 13, size: 7.5, font: fontRegular, color: DARK });
+
+        const vUnitTxt = it.v_unit ? formatMoney(it.v_unit) : '-';
+        curPage.drawText(vUnitTxt, { x: MARGIN_X + 438, y: curY + rowH - 13, size: 7.5, font: fontRegular, color: DARK });
+
+        const vTotTxt = formatMoney(it.total);
+        curPage.drawText(vTotTxt, { x: MARGIN_X + 488, y: curY + rowH - 13, size: 7.8, font: fontBold, color: DARK });
+      });
     });
   }
 
@@ -323,23 +362,23 @@ async function gerarPdfOrcamento(dados, fetchLogo, empInfo) {
   const rodapeCardY = 26;
   const rodapeTop = rodapeCardY + rodapeCardH;
 
-  // Altura dos cards comerciais
   const cardBottomH = 146;
-  let bottomY = curY - 12;
+  if (curY - 12 - cardBottomH < rodapeTop + 12) {
+    curPage = pdfDoc.addPage([PAGE_W, PAGE_H]);
+    curPage.drawRectangle({ x: MARGIN_X, y: PAGE_H - 24, width: CONTENT_W, height: 3.5, color: GOLD });
+    curY = PAGE_H - 42;
+  }
 
+  let bottomY = curY - 12;
+  if (bottomY > 330 && curPage === page) {
+    bottomY = 330;
+  }
   let cardBottomY = bottomY - cardBottomH;
   let spaceBelowCards = cardBottomY - rodapeTop;
 
-  // Se apertar o rodapé por excesso de itens, ajusta bottomY
-  if (spaceBelowCards < 12) {
-    bottomY = rodapeTop + 12 + cardBottomH;
-    cardBottomY = bottomY - cardBottomH;
-    spaceBelowCards = cardBottomY - rodapeTop;
-  }
-
   // CARD ESQUERDO: CONDIÇÕES & PAGAMENTO (Largura: 320 pt)
   const leftCardW = 320;
-  page.drawRectangle({
+  curPage.drawRectangle({
     x: MARGIN_X,
     y: cardBottomY,
     width: leftCardW,
@@ -350,34 +389,34 @@ async function gerarPdfOrcamento(dados, fetchLogo, empInfo) {
   });
 
   // Cabeçalho do Card Esquerdo
-  page.drawRectangle({
+  curPage.drawRectangle({
     x: MARGIN_X,
     y: bottomY - 16,
     width: leftCardW,
     height: 16,
     color: HEADER_BG
   });
-  page.drawText('CONDIÇÕES COMERCIAIS & FORMAS DE PAGAMENTO', { x: MARGIN_X + 8, y: bottomY - 12, size: 7, font: fontBold, color: DARK });
+  curPage.drawText('CONDIÇÕES COMERCIAIS & FORMAS DE PAGAMENTO', { x: MARGIN_X + 8, y: bottomY - 12, size: 7, font: fontBold, color: DARK });
 
   let condY = bottomY - 28;
   const formaTxt = forma ? String(forma).toUpperCase() : 'À VISTA';
-  page.drawText(`• Forma Escolhida: ${formaTxt}`, { x: MARGIN_X + 8, y: condY, size: 7.2, font: fontBold, color: DARK });
+  curPage.drawText(`• Forma Escolhida: ${formaTxt}`, { x: MARGIN_X + 8, y: condY, size: 7.2, font: fontBold, color: DARK });
   condY -= 11;
-  page.drawText('• Opções: 50% na entrada + 50% na entrega | Até 10x s/ juros no cartão', { x: MARGIN_X + 8, y: condY, size: 6.8, font: fontRegular, color: GRAY });
+  curPage.drawText('• Opções: 50% na entrada + 50% na entrega | Até 10x s/ juros no cartão', { x: MARGIN_X + 8, y: condY, size: 6.8, font: fontRegular, color: GRAY });
   condY -= 11;
-  page.drawText(`• Prazo de Execução: ${prazo || '15 dias úteis após confirmação'}`, { x: MARGIN_X + 8, y: condY, size: 6.8, font: fontRegular, color: DARK });
+  curPage.drawText(`• Prazo de Execução: ${prazo || '15 dias úteis após confirmação'}`, { x: MARGIN_X + 8, y: condY, size: 6.8, font: fontRegular, color: DARK });
   condY -= 11;
-  page.drawText(`• Garantia: ${garantia || '1 Ano de garantia legal e de instalação'}`, { x: MARGIN_X + 8, y: condY, size: 6.8, font: fontRegular, color: DARK });
+  curPage.drawText(`• Garantia: ${garantia || '1 Ano de garantia legal e de instalação'}`, { x: MARGIN_X + 8, y: condY, size: 6.8, font: fontRegular, color: DARK });
 
   if (obs) {
     condY -= 11;
-    page.drawText(`• Observações: ${String(obs).substring(0, 50)}`, { x: MARGIN_X + 8, y: condY, size: 6.8, font: fontRegular, color: GRAY });
+    curPage.drawText(`• Observações: ${String(obs).substring(0, 50)}`, { x: MARGIN_X + 8, y: condY, size: 6.8, font: fontRegular, color: GRAY });
   }
 
   // Box PIX no rodapé do Card Esquerdo
   const pixBoxH = 46;
   const pixBoxY = cardBottomY + 7;
-  page.drawRectangle({
+  curPage.drawRectangle({
     x: MARGIN_X + 8,
     y: pixBoxY,
     width: leftCardW - 16,
@@ -386,23 +425,23 @@ async function gerarPdfOrcamento(dados, fetchLogo, empInfo) {
     borderColor: rgb(0.72, 0.85, 0.76),
     borderWidth: 0.8
   });
-  page.drawText('DADOS PARA PAGAMENTO VIA PIX:', { x: MARGIN_X + 16, y: pixBoxY + 32, size: 6.8, font: fontBold, color: GREEN_TXT });
+  curPage.drawText('DADOS PARA PAGAMENTO VIA PIX:', { x: MARGIN_X + 16, y: pixBoxY + 32, size: 6.8, font: fontBold, color: GREEN_TXT });
 
   if (empInfo.ehMoveis) {
     const pixChave = empInfo.pixChave || '85996119824';
     const pixTit = empInfo.pixTitular || 'SD Móveis Projetados';
-    page.drawText(sanitizePdf(`Chave PIX: ${pixChave} (${pixTit})`), { x: MARGIN_X + 16, y: pixBoxY + 20, size: 6.8, font: fontBold, color: DARK });
-    page.drawText(sanitizePdf(`WhatsApp / Contato: ${empInfo.telefone || '(85) 99611-9824'}`), { x: MARGIN_X + 16, y: pixBoxY + 9, size: 6.8, font: fontRegular, color: DARK });
+    curPage.drawText(sanitizePdf(`Chave PIX: ${pixChave} (${pixTit})`), { x: MARGIN_X + 16, y: pixBoxY + 20, size: 6.8, font: fontBold, color: DARK });
+    curPage.drawText(sanitizePdf(`WhatsApp / Contato: ${empInfo.telefone || '(85) 99611-9824'}`), { x: MARGIN_X + 16, y: pixBoxY + 9, size: 6.8, font: fontRegular, color: DARK });
   } else {
-    page.drawText('Chave CNPJ: 49.226.611/0001-33 (InfinityPay - SD Vidros)', { x: MARGIN_X + 16, y: pixBoxY + 20, size: 6.8, font: fontRegular, color: DARK });
-    page.drawText('Chave Celular: (85) 99760-2237 (Itaú - Samuel David)', { x: MARGIN_X + 16, y: pixBoxY + 9, size: 6.8, font: fontRegular, color: DARK });
+    curPage.drawText('Chave CNPJ: 49.226.611/0001-33 (InfinityPay - SD Vidros)', { x: MARGIN_X + 16, y: pixBoxY + 20, size: 6.8, font: fontRegular, color: DARK });
+    curPage.drawText('Chave Celular: (85) 99760-2237 (Itaú - Samuel David)', { x: MARGIN_X + 16, y: pixBoxY + 9, size: 6.8, font: fontRegular, color: DARK });
   }
 
   // CARD DIREITO: RESUMO FINANCEIRO E TOTAL (Largura: 198 pt)
   const rightCardW = CONTENT_W - leftCardW - 12; // ~199 pt
   const rightCardX = MARGIN_X + leftCardW + 12;
 
-  page.drawRectangle({
+  curPage.drawRectangle({
     x: rightCardX,
     y: cardBottomY,
     width: rightCardW,
@@ -413,38 +452,58 @@ async function gerarPdfOrcamento(dados, fetchLogo, empInfo) {
   });
 
   // Cabeçalho do Card Direito
-  page.drawRectangle({
+  curPage.drawRectangle({
     x: rightCardX,
     y: bottomY - 16,
     width: rightCardW,
     height: 16,
     color: HEADER_BG
   });
-  page.drawText('RESUMO FINANCEIRO', { x: rightCardX + 8, y: bottomY - 12, size: 7, font: fontBold, color: DARK });
+  curPage.drawText('RESUMO FINANCEIRO', { x: rightCardX + 8, y: bottomY - 12, size: 7, font: fontBold, color: DARK });
 
   let totY = bottomY - 32;
   const valorTotalFormatado = formatMoney(total);
+  const valProdNum = parseNum(dados.valProdutos);
+  const valServNum = parseNum(dados.valServico);
+  const valFreteNum = parseNum(dados.valFrete);
+  const valDescNum = parseNum(dados.valDesconto);
 
-  page.drawText('Valor dos Materiais:', { x: rightCardX + 10, y: totY, size: 7, font: fontRegular, color: GRAY });
-  page.drawText(`R$ ${valorTotalFormatado}`, { x: rightCardX + rightCardW - 10 - fontBold.widthOfTextAtSize(`R$ ${valorTotalFormatado}`, 7.5), y: totY, size: 7.5, font: fontBold, color: DARK });
+  const txtProd = valProdNum > 0 ? `R$ ${formatMoney(valProdNum)}` : `R$ ${valorTotalFormatado}`;
+  curPage.drawText('Valor dos Materiais:', { x: rightCardX + 10, y: totY, size: 7, font: fontRegular, color: GRAY });
+  curPage.drawText(txtProd, { x: rightCardX + rightCardW - 10 - fontBold.widthOfTextAtSize(txtProd, 7.5), y: totY, size: 7.5, font: fontBold, color: DARK });
 
-  totY -= 14;
-  page.drawText('Mão de Obra e Instalação:', { x: rightCardX + 10, y: totY, size: 7, font: fontRegular, color: GRAY });
+  totY -= 13;
+  curPage.drawText('Mão de Obra e Instalação:', { x: rightCardX + 10, y: totY, size: 7, font: fontRegular, color: GRAY });
+  if (valServNum > 0) {
+    const txtServ = `R$ ${formatMoney(valServNum)}`;
+    curPage.drawText(txtServ, { x: rightCardX + rightCardW - 10 - fontBold.widthOfTextAtSize(txtServ, 7.5), y: totY, size: 7.5, font: fontBold, color: DARK });
+  }
 
-  totY -= 14;
-  page.drawText('Frete e Deslocamento:', { x: rightCardX + 10, y: totY, size: 7, font: fontRegular, color: GRAY });
+  totY -= 13;
+  curPage.drawText('Frete e Deslocamento:', { x: rightCardX + 10, y: totY, size: 7, font: fontRegular, color: GRAY });
+  if (valFreteNum > 0) {
+    const txtFrete = `R$ ${formatMoney(valFreteNum)}`;
+    curPage.drawText(txtFrete, { x: rightCardX + rightCardW - 10 - fontBold.widthOfTextAtSize(txtFrete, 7.5), y: totY, size: 7.5, font: fontBold, color: DARK });
+  }
+
+  if (valDescNum > 0) {
+    totY -= 13;
+    const txtDesc = `- R$ ${formatMoney(valDescNum)}`;
+    curPage.drawText('Desconto Especial:', { x: rightCardX + 10, y: totY, size: 7, font: fontRegular, color: rgb(0.8, 0.2, 0.2) });
+    curPage.drawText(txtDesc, { x: rightCardX + rightCardW - 10 - fontBold.widthOfTextAtSize(txtDesc, 7.5), y: totY, size: 7.5, font: fontBold, color: rgb(0.8, 0.2, 0.2) });
+  }
 
   // Bloco de destaque do VALOR TOTAL
   const totalBoxH = 50;
   const totalBoxY = cardBottomY + 7;
-  page.drawRectangle({
+  curPage.drawRectangle({
     x: rightCardX + 8,
     y: totalBoxY,
     width: rightCardW - 16,
     height: totalBoxH,
     color: DARK
   });
-  page.drawRectangle({
+  curPage.drawRectangle({
     x: rightCardX + 8,
     y: totalBoxY,
     width: rightCardW - 16,
@@ -453,8 +512,8 @@ async function gerarPdfOrcamento(dados, fetchLogo, empInfo) {
     borderWidth: 1.2
   });
 
-  page.drawText('TOTAL DO ORÇAMENTO', { x: rightCardX + 18, y: totalBoxY + 34, size: 7, font: fontBold, color: GOLD });
-  page.drawText(`R$ ${valorTotalFormatado}`, { x: rightCardX + 18, y: totalBoxY + 14, size: 14, font: fontBold, color: WHITE });
+  curPage.drawText('TOTAL DO ORÇAMENTO', { x: rightCardX + 18, y: totalBoxY + 34, size: 7, font: fontBold, color: GOLD });
+  curPage.drawText(`R$ ${valorTotalFormatado}`, { x: rightCardX + 18, y: totalBoxY + 14, size: 14, font: fontBold, color: WHITE });
 
   // ---------------- 6. BARRA DE DIFERENCIAIS & CARD DE ESPECIFICAÇÕES TÉCNICAS ----------------
   // Preenche harmonicamente o espaço intermediário sem deixar vazio branco
@@ -478,7 +537,7 @@ async function gerarPdfOrcamento(dados, fetchLogo, empInfo) {
 
     selos.forEach((s, sIdx) => {
       const bX = MARGIN_X + (sIdx * (badgeColW + 6));
-      page.drawRectangle({
+      curPage.drawRectangle({
         x: bX,
         y: badgesY - badgesH,
         width: badgeColW,
@@ -488,7 +547,7 @@ async function gerarPdfOrcamento(dados, fetchLogo, empInfo) {
         borderWidth: 0.6
       });
       // Borda decorativa dourada no topo de cada selo
-      page.drawRectangle({
+      curPage.drawRectangle({
         x: bX,
         y: badgesY - 2.5,
         width: badgeColW,
@@ -498,7 +557,7 @@ async function gerarPdfOrcamento(dados, fetchLogo, empInfo) {
 
       const txtFull = `${s.t1} ${s.t2}`;
       const txtW = fontBold.widthOfTextAtSize(txtFull, 6.2);
-      page.drawText(txtFull, {
+      curPage.drawText(txtFull, {
         x: bX + Math.max(4, (badgeColW - txtW) / 2),
         y: badgesY - 15,
         size: 6.2,
@@ -527,7 +586,7 @@ async function gerarPdfOrcamento(dados, fetchLogo, empInfo) {
 
     selos.forEach((s, sIdx) => {
       const bX = MARGIN_X + (sIdx * (badgeColW + 6));
-      page.drawRectangle({
+      curPage.drawRectangle({
         x: bX,
         y: badgesY - badgesH,
         width: badgeColW,
@@ -536,7 +595,7 @@ async function gerarPdfOrcamento(dados, fetchLogo, empInfo) {
         borderColor: BORDER,
         borderWidth: 0.6
       });
-      page.drawRectangle({
+      curPage.drawRectangle({
         x: bX,
         y: badgesY - 2.5,
         width: badgeColW,
@@ -545,7 +604,7 @@ async function gerarPdfOrcamento(dados, fetchLogo, empInfo) {
       });
       const txtFull = `${s.t1} ${s.t2}`;
       const txtW = fontBold.widthOfTextAtSize(txtFull, 6.2);
-      page.drawText(txtFull, {
+      curPage.drawText(txtFull, {
         x: bX + Math.max(4, (badgeColW - txtW) / 2),
         y: badgesY - 15,
         size: 6.2,
@@ -556,7 +615,7 @@ async function gerarPdfOrcamento(dados, fetchLogo, empInfo) {
   }
 
   // ---------------- 7. RODAPÉ DE APROVAÇÃO & ASSINATURA ----------------
-  page.drawRectangle({
+  curPage.drawRectangle({
     x: MARGIN_X,
     y: rodapeCardY,
     width: CONTENT_W,
@@ -567,7 +626,7 @@ async function gerarPdfOrcamento(dados, fetchLogo, empInfo) {
   });
 
   // Linha 1: Autorização e Opções de Aprovação
-  page.drawText('Autorizo a execução dos serviços conforme as especificações e valores discriminados nesta proposta comercial.', {
+  curPage.drawText('Autorizo a execução dos serviços conforme as especificações e valores discriminados nesta proposta comercial.', {
     x: MARGIN_X + 10,
     y: rodapeCardY + rodapeCardH - 14,
     size: 6.8,
@@ -575,7 +634,7 @@ async function gerarPdfOrcamento(dados, fetchLogo, empInfo) {
     color: DARK
   });
 
-  page.drawText('[  ] APROVADO     [  ] AJUSTAR DETALHES', {
+  curPage.drawText('[  ] APROVADO     [  ] AJUSTAR DETALHES', {
     x: MARGIN_X + CONTENT_W - 200,
     y: rodapeCardY + rodapeCardH - 14,
     size: 7.5,
@@ -584,14 +643,14 @@ async function gerarPdfOrcamento(dados, fetchLogo, empInfo) {
   });
 
   // Linha 2: Campo de Assinatura
-  page.drawText('Assinatura do Cliente: __________________________________________________', {
+  curPage.drawText('Assinatura do Cliente: __________________________________________________', {
     x: MARGIN_X + 10,
     y: rodapeCardY + 30,
     size: 7.5,
     font: fontBold,
     color: DARK
   });
-  page.drawText('Data: _____ / _____ / ________', {
+  curPage.drawText('Data: _____ / _____ / ________', {
     x: MARGIN_X + CONTENT_W - 145,
     y: rodapeCardY + 30,
     size: 7.5,
@@ -601,7 +660,7 @@ async function gerarPdfOrcamento(dados, fetchLogo, empInfo) {
 
   // Linha 3: Responsável técnico e Confirmação via WhatsApp
   const respNome = String(resp || 'SAMUEL DAVID').toUpperCase();
-  page.drawText(`Responsável Técnico: ${respNome} • Situação: Proposta Comercial Aguardando Aprovação`, {
+  curPage.drawText(`Responsável Técnico: ${respNome} • Situação: Proposta Comercial Aguardando Aprovação`, {
     x: MARGIN_X + 10,
     y: rodapeCardY + 12,
     size: 6.8,
@@ -610,13 +669,97 @@ async function gerarPdfOrcamento(dados, fetchLogo, empInfo) {
   });
 
   const telRodapeZap = empInfo.telefone || '(85) 99611-9824';
-  page.drawText(`Confirmação rápida WhatsApp: ${telRodapeZap}`, {
+  curPage.drawText(`Confirmação rápida WhatsApp: ${telRodapeZap}`, {
     x: MARGIN_X + CONTENT_W - 205,
     y: rodapeCardY + 12,
     size: 6.8,
     font: fontBold,
     color: GOLD
   });
+
+  // ---------------- 8. REGISTRO FOTOGRÁFICO DO PROJETO ----------------
+  if (Array.isArray(dados.imagens) && dados.imagens.length) {
+    const imgsValidas = dados.imagens.filter(im => {
+      const u = typeof im === 'string' ? im : (im && im.url);
+      return u && u.startsWith('data:image');
+    });
+    if (imgsValidas.length) {
+      const totalImgPages = Math.ceil(imgsValidas.length / 4);
+      const basePagesCount = pdfDoc.getPageCount();
+      const totalPagsGeral = basePagesCount + totalImgPages;
+
+      const desenharHeaderRegistroFoto = (pg, pagIdx) => {
+        pg.drawRectangle({ x: MARGIN_X, y: PAGE_H - 24, width: CONTENT_W, height: 3.5, color: GOLD });
+        pg.drawRectangle({ x: MARGIN_X, y: PAGE_H - 72, width: CONTENT_W, height: 42, color: BOX_BG, borderColor: BORDER, borderWidth: 0.8 });
+        pg.drawText(sanitizePdf(`${nomeEmpresaUpper} • REGISTRO FOTOGRÁFICO DO PROJETO`), {
+          x: MARGIN_X + 12,
+          y: PAGE_H - 47,
+          size: 10.5,
+          font: fontBold,
+          color: DARK
+        });
+        pg.drawText(sanitizePdf(`O.S. #${numLimpo} • Cliente: ${nomeCliente} • Emissão: ${dataFormatada} • (Anexo Fotográfico - Pág. ${basePagesCount + pagIdx} de ${totalPagsGeral})`), {
+          x: MARGIN_X + 12,
+          y: PAGE_H - 61,
+          size: 7.2,
+          font: fontRegular,
+          color: GRAY
+        });
+      };
+
+      let imgPage = pdfDoc.addPage([PAGE_W, PAGE_H]);
+      let imgPagCounter = 1;
+      desenharHeaderRegistroFoto(imgPage, imgPagCounter);
+
+      let ix = MARGIN_X;
+      let iy = PAGE_H - 86;
+      const boxW = (CONTENT_W - 14) / 2;
+      const boxH = 235;
+      const cardHdrH = 20;
+
+      for (let idx = 0; idx < imgsValidas.length; idx++) {
+        const im = imgsValidas[idx];
+        const url = typeof im === 'string' ? im : im.url;
+        const origem = (typeof im === 'object' && im.origem) ? im.origem : 'Galeria';
+        const amb = (typeof im === 'object' && im.ambiente) ? im.ambiente : '';
+        const tituloFoto = sanitizePdf(`Foto ${idx + 1} • ${origem}${amb ? ' (' + amb + ')' : ''}`);
+
+        if (iy - boxH < 36) {
+          imgPage = pdfDoc.addPage([PAGE_W, PAGE_H]);
+          imgPagCounter++;
+          desenharHeaderRegistroFoto(imgPage, imgPagCounter);
+          iy = PAGE_H - 86;
+          ix = MARGIN_X;
+        }
+        try {
+          const isPng = url.startsWith('data:image/png');
+          const b64 = url.split(',')[1];
+          const bytes = Buffer.from(b64, 'base64');
+          const embedded = isPng ? await pdfDoc.embedPng(bytes) : await pdfDoc.embedJpg(bytes);
+
+          imgPage.drawRectangle({ x: ix, y: iy - boxH, width: boxW, height: boxH, borderColor: BORDER, borderWidth: 0.8, color: WHITE });
+          imgPage.drawRectangle({ x: ix, y: iy - cardHdrH, width: boxW, height: cardHdrH, color: HEADER_BG, borderColor: BORDER, borderWidth: 0.6 });
+          imgPage.drawText(tituloFoto.substring(0, 44), { x: ix + 8, y: iy - 13, size: 7.5, font: fontBold, color: DARK });
+
+          const availW = boxW - 14;
+          const availH = boxH - cardHdrH - 14;
+          const dims = embedded.scaleToFit(availW, availH);
+          imgPage.drawImage(embedded, {
+            x: ix + (boxW - dims.width) / 2,
+            y: (iy - boxH) + 7 + (availH - dims.height) / 2,
+            width: dims.width,
+            height: dims.height
+          });
+          if (ix === MARGIN_X) {
+            ix = MARGIN_X + boxW + 14;
+          } else {
+            ix = MARGIN_X;
+            iy -= (boxH + 14);
+          }
+        } catch (_) {}
+      }
+    }
+  }
 
   return pdfDoc.save();
 }
@@ -697,7 +840,8 @@ module.exports = async (req, res) => {
                   v_unit: it[5] || '',
                   total: it[6] || '',
                   cor: it[7] || '',
-                  bizt: it[8] || ''
+                  bizt: it[8] || '',
+                  ambiente: it[9] || ''
                 };
               } else if (it && typeof it === 'object') {
                 return {
@@ -709,7 +853,8 @@ module.exports = async (req, res) => {
                   v_unit: it.u || it.v_unit || '',
                   total: it.t || it.total || '',
                   cor: it.c || it.cor || '',
-                  bizt: it.z || it.bizt || ''
+                  bizt: it.z || it.bizt || '',
+                  ambiente: it.amb || it.ambiente || ''
                 };
               }
               return { desc: String(it || '') };
@@ -728,6 +873,10 @@ module.exports = async (req, res) => {
             apto: p.apto || '',
             resp: p.resp || '',
             itens: listaItens,
+            valProdutos: p.vp != null ? p.vp : p.valProdutos,
+            valServico: p.vs != null ? p.vs : p.valServico,
+            valFrete: p.vf != null ? p.vf : p.valFrete,
+            valDesconto: p.vd != null ? p.vd : p.valDesconto,
             total: p.v || p.total || '',
             forma: p.f || p.forma || '',
             obs: p.obs || '',
