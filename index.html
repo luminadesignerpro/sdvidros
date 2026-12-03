@@ -1046,6 +1046,7 @@
     <button id="tab-usuarios" class="tab" data-tab="usuarios" onclick="goTab('usuarios')">👥 Usuários</button>
     <button type="button" id="tab-portal-cliente" class="tab" onclick="abrirPortalCliente()" title="Acessar Portal do Cliente">🌐 Portal do Cliente</button>
     <button type="button" id="tab-portal-funcionario" class="tab" onclick="abrirPortalFuncionario()" title="Acessar Portal do Funcionário">👷 Portal do Funcionário</button>
+    <button type="button" id="tab-configuracao" class="tab" data-tab="configuracao" onclick="goTab('configuracao')" title="Configurações do Portal e Alarme de Ponto">⚙️ Configuração</button>
     <button type="button" id="btn-central-mensagens" class="tab" onclick="abrirModalCentralMensagens()" title="Central de Mensagens com Clientes">💬 Mensagens <span id="badge-msg-clientes" style="display:none;background:#ef4444;color:#fff;font-size:9.5px;padding:1px 6px;border-radius:999px;font-weight:900;margin-left:4px;">0</span></button>
   </div>
 
@@ -1054,116 +1055,130 @@
   <!-- ══════════════════════════════════════════ -->
   <div id="panel-orcamento" class="panel active">
 
-    <div class="os-bar" style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;gap:8px;flex-wrap:wrap;">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+    <div class="os-bar" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:8px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="btn-toggle-abas-orc" class="btn btn-sec btn-sm" onclick="toggleAbasOrcamento()" title="Ocultar ou mostrar abas superiores" style="padding:5px 10px;font-size:11.5px;border-color:rgba(201,168,76,0.35);color:var(--gold-light);border-radius:999px;">↑ Abas</button>
         <span class="lbl">Orçamento / O.S. Nº</span>
         <span class="val" id="orc-numero-display">#0001</span>
-        <button class="btn btn-sec btn-sm" onclick="alterarProximoNumero()" title="Alterar número da O.S." style="padding:4px 9px;font-size:11px;">✏️ Alterar Nº</button>
       </div>
-      <button class="btn btn-gold btn-sm" onclick="abrirModalSync()" style="font-size:12px;padding:6px 13px;">
-        🔄 Backup / Sincronizar
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sec btn-sm" onclick="alterarProximoNumero()" title="Alterar número da O.S." style="padding:5px 10px;font-size:11.5px;border-radius:999px;">✏️ Alterar Nº</button>
+        <button type="button" class="btn btn-gold btn-sm" onclick="abrirModalSync()" style="font-size:11.5px;padding:6px 12px;border-radius:999px;">
+          🔄 Backup / Sincronizar
+        </button>
+      </div>
+    </div>
+
+    <!-- Buscar Cliente / Salvar Cliente -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+      <button type="button" class="btn btn-gold" onclick="abrirModalCliente()" id="btn-buscar-cli" style="padding:12px 10px;font-size:13.5px;font-weight:800;">
+        🔍 Buscar Cliente
+      </button>
+      <button type="button" class="btn" onclick="salvarClienteDoOrcamento()" id="btn-salvar-cli-orc" style="padding:12px 10px;font-size:13.5px;font-weight:900;background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:0 4px 16px rgba(16,185,129,0.28);">
+        💾 Salvar Cliente
       </button>
     </div>
 
-    <!-- Client search button -->
-    <div style="margin-bottom:12px;">
-      <button class="btn btn-gold btn-full" onclick="abrirModalCliente()" id="btn-buscar-cli">
-        🔍 Buscar Cliente Cadastrado
+    <!-- Dados do Cliente e Local (Recolhível) -->
+    <div class="card" style="padding:0;overflow:hidden;">
+      <button type="button" onclick="toggleDadosClienteOrcamento()" style="width:100%;background:transparent;border:none;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-family:var(--font);text-align:left;">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+          <span style="font-size:14px;font-weight:800;color:var(--gold-light);white-space:nowrap;">👤 Dados do Cliente e Local</span>
+          <span id="orc-cliente-resumo-pill" style="display:none;font-size:11px;font-weight:700;color:#4ade80;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);padding:2px 8px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></span>
+        </div>
+        <span id="orc-dados-cli-seta" style="font-size:12px;color:var(--muted);font-weight:900;">▼</span>
       </button>
-    </div>
-
-    <!-- Client data -->
-    <div class="card">
-      <div class="card-title">👤 Dados do Cliente e Local</div>
-      <div class="field-row">
-        <div class="field"><label>Cliente / Condomínio</label><input id="o-nome" placeholder="Nome completo" /></div>
-        <div class="field"><label>CPF / CNPJ</label><input id="o-cnpj" placeholder="000.000.000-00" /></div>
-      </div>
-      <div class="field-row">
-        <div class="field"><label>WhatsApp / Tel</label><input id="o-tel" placeholder="(85) 99999-9999" /></div>
-        <div class="field"><label>Bairro / Cidade</label><input id="o-bairro" placeholder="Bairro, Itaitinga" /></div>
-      </div>
-      <div class="field-row single">
-        <div class="field"><label>Endereço</label><input id="o-end" placeholder="Rua, número, complemento" /></div>
-      </div>
-      <div class="field-row">
-        <div class="field"><label>Nº</label><input id="o-num" placeholder="123" /></div>
-        <div class="field"><label>Apto / Complemento</label><input id="o-apto" placeholder="Apto 101" /></div>
-      </div>
-      <div class="field-row single">
-        <div class="field"><label>Responsável (opcional)</label><input id="o-resp" placeholder="Nome do responsável" /></div>
+      <div id="orc-dados-cliente-body" style="display:none;padding:0 18px 18px;border-top:1px solid rgba(255,255,255,0.06);">
+        <div class="field-row" style="margin-top:14px;">
+          <div class="field"><label>Cliente / Condomínio</label><input id="o-nome" placeholder="Nome completo" oninput="atualizarResumoClienteOrc()" /></div>
+          <div class="field"><label>CPF / CNPJ</label><input id="o-cnpj" placeholder="000.000.000-00" /></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>WhatsApp / Tel</label><input id="o-tel" placeholder="(85) 99999-9999" oninput="atualizarResumoClienteOrc()" /></div>
+          <div class="field"><label>Bairro / Cidade</label><input id="o-bairro" placeholder="Bairro, Itaitinga" /></div>
+        </div>
+        <div class="field-row single">
+          <div class="field"><label>Endereço</label><input id="o-end" placeholder="Rua, número, complemento" /></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Nº</label><input id="o-num" placeholder="123" /></div>
+          <div class="field"><label>Apto / Complemento</label><input id="o-apto" placeholder="Apto 101" /></div>
+        </div>
+        <div class="field-row single" style="margin-bottom:0;">
+          <div class="field"><label>Responsável (opcional)</label><input id="o-resp" placeholder="Nome do responsável" /></div>
+        </div>
       </div>
     </div>
 
-    <!-- Services / Calculations -->
+    <!-- Services / Calculations por Ambiente -->
     <div class="card">
       <div class="card-title">🔧 Itens, Metro Quadrado (m²) e Valores</div>
 
-      <!-- SPREADSHEET CALCULATION TABLE -->
-      <div class="calc-table-wrap">
-        <table class="calc-table">
-          <thead>
-            <tr>
-              <th style="width:48px;text-align:center">QTD</th>
-              <th style="min-width:240px">DESCRIÇÃO (PRODUTO / SERVIÇO)</th>
-              <th style="width:90px">COR</th>
-              <th style="width:65px">ALT.(m)</th>
-              <th style="width:65px">LARG.(m)</th>
-              <th style="width:75px">M² (ÁREA)</th>
-              <th style="width:85px">V. M² (R$)</th>
-              <th style="width:85px">V. UNIT.(R$)</th>
-              <th style="width:90px">BIZT./LAP.</th>
-              <th style="width:95px">TOTAL (R$)</th>
-              <th style="width:36px;text-align:center"></th>
-            </tr>
-          </thead>
-          <tbody id="itens-lista"></tbody>
-        </table>
-      </div>
+      <!-- LISTA DE AMBIENTES COM TABELA + RESUMO DO AMBIENTE -->
+      <div id="ambientes-lista-container" style="display:flex;flex-direction:column;gap:14px;"></div>
 
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
-        <button class="btn btn-sec btn-sm" onclick="addItem()">+ Adicionar linha</button>
-      </div>
-
-      <!-- Resumo Financeiro Completo: Produtos, Serviço, Taxa de Acréscimo, Frete, Desconto e Total -->
-      <div class="resumo-financeiro-container" style="margin-top:14px;background:rgba(255,255,255,0.02);border:1.5px solid var(--border);border-radius:var(--r-md);padding:14px;">
-        <div style="font-size:12px;font-weight:800;color:var(--gold-light);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-          <span style="display:flex;align-items:center;gap:6px;"><span>📊</span> Composição Financeira do Orçamento</span>
-          <span style="font-size:10.5px;color:var(--muted);font-weight:600;">Cálculo automático em tempo real</span>
+      <!-- Ações de Linha, Comparativo e Novo Ambiente (+) -->
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+        <div>
+          <button type="button" class="btn btn-sec btn-sm" onclick="addItem()">+ Adicionar linha</button>
         </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" onclick="abrirComparativoDeMateriais()" style="font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg, rgba(16,185,129,0.22), rgba(5,150,105,0.18));border:1.5px solid #10b981;color:#34d399;border-radius:10px;padding:9px 14px;cursor:pointer;">
+            <span>📊</span> <span>Comparativo de Preços</span>
+          </button>
+          <button type="button" class="btn btn-sm" onclick="adicionarNovoAmbiente()" title="Adicionar novo ambiente ao orçamento" style="padding:9px 18px;font-size:16px;font-weight:900;background:rgba(201,168,76,0.14);border:1.5px solid var(--gold);color:var(--gold-light);border-radius:10px;cursor:pointer;">
+            +
+          </button>
+        </div>
+      </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(135px, 1fr));gap:10px;">
-          <!-- 1. Valor Produtos -->
+      <!-- Imagens Anexadas (aparecerão no PDF desta O.S.) -->
+      <input type="file" id="orc-galeria-file-input" accept="image/*" multiple style="display:none" onchange="processarUploadImagensOrcamento(event)">
+      <div style="margin-top:12px;background:rgba(14,165,233,0.06);border:1.5px solid rgba(56,189,248,0.32);border-radius:12px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:170px;">
+          <span style="font-size:18px;">🖼️</span>
+          <div>
+            <div style="font-size:12px;font-weight:800;color:#38bdf8;line-height:1.25;">Imagens Anexadas (aparecerão no PDF desta O.S.)</div>
+            <div id="orc-imagens-resumo" style="font-size:10.5px;color:var(--muted);margin-top:2px;">Nenhuma foto anexada · Clique em Galeria</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="btn btn-sm" onclick="abrirModalGaleriaOrcamento()" style="padding:6px 10px;font-size:11.5px;font-weight:800;background:rgba(14,165,233,0.16);border:1px solid rgba(56,189,248,0.45);color:#7dd3fc;">
+            👁️ Ver Galeria
+          </button>
+          <button type="button" class="btn btn-sm" onclick="limparImagensOrcamento()" style="padding:6px 10px;font-size:11.5px;font-weight:800;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);color:#fca5a5;">
+            🗑️ Limpar
+          </button>
+        </div>
+      </div>
+
+      <!-- Ajuste Global de Produtos / Serviço / Taxa (sincronizado com os ambientes) -->
+      <details style="margin-top:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:8px 12px;">
+        <summary style="cursor:pointer;font-size:11.5px;font-weight:800;color:var(--gold-light);user-select:none;display:flex;align-items:center;justify-content:space-between;">
+          <span>⚙️ Composição Global (Produtos, Serviço e Taxa %)</span>
+          <span style="font-size:10px;color:var(--muted);">Clique para ajustar</span>
+        </summary>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(135px, 1fr));gap:10px;margin-top:10px;">
           <div class="field" style="margin:0;">
-            <label style="font-size:11px;font-weight:700;color:var(--text2);display:flex;align-items:center;gap:4px;">
-              <span>📦</span> Valor Produtos
-            </label>
+            <label style="font-size:11px;font-weight:700;color:var(--text2);">📦 Valor Produtos</label>
             <input type="text" id="o-val-produtos" inputmode="decimal" placeholder="0,00" value="0,00"
               onfocus="limparAoFocar(this)"
               oninput="aoModificarValoresResumoFinanceiro('produtos')"
               onblur="restaurarCampoMoeda(this, 'produtos')"
               style="font-weight:800;color:#fff;background:#0d0d15;border:1px solid rgba(255,255,255,0.12);padding:9px 10px;font-size:13px;border-radius:8px;">
           </div>
-
-          <!-- 2. Valor Serviço -->
           <div class="field" style="margin:0;">
-            <label style="font-size:11px;font-weight:700;color:var(--text2);display:flex;align-items:center;gap:4px;">
-              <span>🛠️</span> Valor Serviço
-            </label>
+            <label style="font-size:11px;font-weight:700;color:var(--text2);">🛠️ Valor Serviço</label>
             <input type="text" id="o-val-servico" inputmode="decimal" placeholder="0,00" value="0,00"
               onfocus="limparAoFocar(this)"
               oninput="aoModificarValoresResumoFinanceiro('servico')"
               onblur="restaurarCampoMoeda(this, 'servico')"
               style="font-weight:800;color:#fff;background:#0d0d15;border:1px solid rgba(255,255,255,0.12);padding:9px 10px;font-size:13px;border-radius:8px;">
           </div>
-
-          <!-- 3. Taxa de Acréscimo (Interno - Nunca aparece no PDF) -->
           <div class="field" style="margin:0;background:rgba(201,168,76,0.08);border:1.5px dashed rgba(201,168,76,0.5);border-radius:10px;padding:8px 10px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <label style="font-size:11px;font-weight:800;color:var(--gold-light);margin:0;display:flex;align-items:center;gap:4px;">
-                <span>🔒</span> Taxa Acréscimo (%)
-              </label>
-              <span style="font-size:9px;color:var(--gold-dim);font-weight:800;background:rgba(201,168,76,0.15);padding:2px 6px;border-radius:4px;text-transform:uppercase;">Interno</span>
+              <label style="font-size:11px;font-weight:800;color:var(--gold-light);margin:0;">🔒 Taxa Acréscimo (%)</label>
+              <span style="font-size:9px;color:var(--gold-dim);font-weight:800;background:rgba(201,168,76,0.15);padding:2px 6px;border-radius:4px;">Interno</span>
             </div>
             <div style="display:flex;align-items:center;gap:4px;margin-top:4px;">
               <input type="text" id="o-taxa-acrescimo" inputmode="decimal" placeholder="0,00" value="0,00"
@@ -1173,56 +1188,100 @@
                 style="font-weight:800;color:var(--gold-light);background:#0d0d15;border:1px solid rgba(201,168,76,0.4);text-align:right;padding:7px 8px;font-size:13px;border-radius:6px;width:100%;">
               <span style="font-size:13px;font-weight:800;color:var(--gold-light);">%</span>
             </div>
-            <div id="o-taxa-acrescimo-calc" style="font-size:10px;color:var(--gold-light);margin-top:4px;text-align:right;font-weight:700;">
-              = R$ 0,00 em serviço
-            </div>
-            <div style="font-size:9px;color:var(--muted);margin-top:2px;line-height:1.2;">
-              🚫 Oculto ao cliente no PDF
-            </div>
-          </div>
-
-          <!-- 4. Frete -->
-          <div class="field" style="margin:0;">
-            <label style="font-size:11px;font-weight:700;color:var(--text2);display:flex;align-items:center;gap:4px;">
-              <span>🚚</span> Frete
-            </label>
-            <input type="text" id="o-val-frete" inputmode="decimal" placeholder="0,00" value="0,00"
-              onfocus="limparAoFocar(this)"
-              oninput="aoModificarValoresResumoFinanceiro('frete')"
-              onblur="restaurarCampoMoeda(this, 'frete')"
-              style="font-weight:800;color:#fff;background:#0d0d15;border:1px solid rgba(255,255,255,0.12);padding:9px 10px;font-size:13px;border-radius:8px;">
-          </div>
-
-          <!-- 5. Desconto com toggle R$/% -->
-          <div class="field" style="margin:0;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-              <label style="font-size:11px;font-weight:700;color:var(--text2);display:flex;align-items:center;gap:4px;margin:0;">
-                <span>🏷️</span> Desconto
-              </label>
-              <div style="display:flex;border:1px solid rgba(239,68,68,0.35);border-radius:6px;overflow:hidden;">
-                <button type="button" id="btn-desc-rs" onclick="alternarTipoDesconto('moeda')" style="padding:2px 8px;font-size:10px;font-weight:800;border:none;cursor:pointer;background:rgba(239,68,68,0.55);color:#fff;transition:all 0.15s;">R$</button>
-                <button type="button" id="btn-desc-pc" onclick="alternarTipoDesconto('percent')" style="padding:2px 8px;font-size:10px;font-weight:800;border:none;cursor:pointer;background:transparent;color:#f87171;transition:all 0.15s;">%</button>
-              </div>
-            </div>
-            <div style="display:flex;align-items:center;gap:4px;">
-              <input type="text" id="o-val-desconto" inputmode="decimal" placeholder="0,00" value="0,00"
-                onfocus="limparAoFocar(this)"
-                oninput="aoModificarValoresResumoFinanceiro('desconto')"
-                onblur="restaurarCampoDesconto(this)"
-                style="font-weight:800;color:#ff7878;background:#0d0d15;border:1px solid rgba(239,68,68,0.25);padding:9px 10px;font-size:13px;border-radius:8px;width:100%;">
-              <span id="desc-sufixo" style="font-size:13px;font-weight:800;color:#f87171;white-space:nowrap;"></span>
-            </div>
-            <div id="desc-calc-info" style="font-size:10px;color:#f87171;margin-top:3px;text-align:right;font-weight:700;"></div>
+            <div id="o-taxa-acrescimo-calc" style="font-size:10px;color:var(--gold-light);margin-top:4px;text-align:right;font-weight:700;">= R$ 0,00 em serviço</div>
+            <div style="font-size:9px;color:var(--muted);margin-top:2px;">🚫 Oculto ao cliente no PDF</div>
           </div>
         </div>
+      </details>
 
-        <!-- 6. Barra de Total -->
-        <div class="total-bar" style="margin-top:14px;">
-          <div>
-            <div class="total-label">Total do Orçamento</div>
-            <div class="total-val" id="total">R$ 0,00</div>
+      <!-- Frete (Estilo Destaque Verde) -->
+      <div style="margin-top:12px;background:rgba(16,185,129,0.08);border:1.5px solid rgba(16,185,129,0.32);border-radius:12px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="font-size:13px;font-weight:800;color:#6ee7b7;display:flex;align-items:center;gap:6px;">
+          <span>🚚</span> <span>Frete:</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:13px;font-weight:800;color:#6ee7b7;">R$</span>
+          <input type="text" id="o-val-frete" inputmode="decimal" placeholder="0,00" value="0,00"
+            onfocus="limparAoFocar(this)"
+            oninput="aoModificarValoresResumoFinanceiro('frete')"
+            onblur="restaurarCampoMoeda(this, 'frete')"
+            style="width:110px;font-weight:900;color:#fff;background:#0a1512;border:1px solid rgba(16,185,129,0.38);padding:8px 10px;font-size:14px;border-radius:8px;text-align:right;">
+        </div>
+      </div>
+
+      <!-- Desconto (Estilo Destaque Vermelho com toggle R$/%) -->
+      <div style="margin-top:8px;background:rgba(239,68,68,0.08);border:1.5px solid rgba(239,68,68,0.32);border-radius:12px;padding:10px 14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:13px;font-weight:800;color:#fca5a5;">🏷️ Desconto:</span>
+            <div style="display:flex;border:1px solid rgba(239,68,68,0.4);border-radius:7px;overflow:hidden;background:rgba(0,0,0,0.35);">
+              <button type="button" id="btn-desc-rs" onclick="alternarTipoDesconto('moeda')" style="padding:3px 9px;font-size:10.5px;font-weight:900;border:none;cursor:pointer;background:rgba(239,68,68,0.65);color:#fff;transition:all 0.15s;">R$</button>
+              <button type="button" id="btn-desc-pc" onclick="alternarTipoDesconto('percent')" style="padding:3px 9px;font-size:10.5px;font-weight:900;border:none;cursor:pointer;background:transparent;color:#f87171;transition:all 0.15s;">%</button>
+            </div>
           </div>
-          <div class="forma-badge" id="forma-badge">À vista</div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span id="desc-prefixo" style="font-size:13px;font-weight:800;color:#fca5a5;">R$</span>
+            <input type="text" id="o-val-desconto" inputmode="decimal" placeholder="0,00" value="0,00"
+              onfocus="limparAoFocar(this)"
+              oninput="aoModificarValoresResumoFinanceiro('desconto')"
+              onblur="restaurarCampoDesconto(this)"
+              style="width:110px;font-weight:900;color:#ff8a8a;background:#160a0d;border:1px solid rgba(239,68,68,0.38);padding:8px 10px;font-size:14px;border-radius:8px;text-align:right;">
+            <span id="desc-sufixo" style="font-size:13px;font-weight:800;color:#f87171;white-space:nowrap;"></span>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:10.5px;">
+          <span style="color:#d4a34a;font-weight:700;">💰 Aplicado sobre o total</span>
+          <span id="desc-calc-info" style="color:#f87171;font-weight:800;">= 0% s/ total</span>
+        </div>
+      </div>
+
+      <!-- Barra de Total -->
+      <div class="total-bar" style="margin-top:12px;">
+        <div>
+          <div class="total-label">Total do Orçamento</div>
+          <div class="total-val" id="total">R$ 0,00</div>
+        </div>
+        <div class="forma-badge" id="forma-badge">À vista</div>
+      </div>
+    </div>
+
+    <!-- 📊 RATEIO PROPORCIONAL VISUAL (OCULTO AO CLIENTE NO PDF) -->
+    <div class="card" id="card-rateio-proporcional" style="border:1.5px solid rgba(139,92,246,0.35);background:linear-gradient(180deg, rgba(16,16,28,0.98), rgba(10,10,18,0.98));">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div style="font-size:14.5px;font-weight:900;color:#fff;display:flex;align-items:center;gap:7px;">
+          <span>📊</span> <span>Rateio Proporcional Visual</span>
+        </div>
+        <span id="rateio-status-badge" style="font-size:11px;font-weight:900;padding:4px 10px;border-radius:8px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.45);color:#4ade80;">
+          ✅ 100.0%
+        </span>
+      </div>
+
+      <div style="background:rgba(0,0,0,0.38);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-size:12px;font-weight:700;color:var(--text2);">💰 Total do Orçamento:</span>
+        <span id="rateio-total-orcamento" style="font-size:15px;font-weight:900;color:var(--gold-light);">R$ 0,00</span>
+      </div>
+
+      <!-- Barra empilhada proporcional -->
+      <div id="rateio-barra-progresso" style="height:10px;width:100%;border-radius:999px;overflow:hidden;display:flex;background:#08080f;border:1px solid rgba(255,255,255,0.08);margin-bottom:12px;"></div>
+
+      <!-- Lista de Categorias do Rateio -->
+      <div id="rateio-categorias-lista" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+      <!-- Botões de Ação do Rateio -->
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" onclick="adicionarCategoriaRateio()" style="flex:1;min-width:150px;padding:10px 12px;background:rgba(16,185,129,0.1);border:1.5px solid rgba(16,185,129,0.4);color:#34d399;font-weight:800;">
+            ➕ Adicionar Categoria
+          </button>
+          <button type="button" class="btn btn-sm" onclick="abrirModalRateioCompleto()" style="flex:1;min-width:140px;padding:10px 12px;background:rgba(56,189,248,0.1);border:1.5px solid rgba(56,189,248,0.4);color:#7dd3fc;font-weight:800;">
+            🔍 Modal Completo
+          </button>
+        </div>
+        <button type="button" class="btn" onclick="salvarDirecionamentoRateio()" style="width:100%;padding:12px;background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;font-weight:900;font-size:13.5px;box-shadow:0 4px 18px rgba(99,102,241,0.35);">
+          💾 Salvar Direcionamento
+        </button>
+        <div style="font-size:10.5px;color:var(--muted);display:flex;align-items:center;gap:5px;margin-top:2px;">
+          <span>🚫</span> <span>Oculto ao cliente no PDF</span>
         </div>
       </div>
     </div>
@@ -2326,6 +2385,103 @@
 
   </div>
 
+  <!-- ══════════════════════════════════════════ -->
+  <!-- PANEL: CONFIGURAÇÃO (PORTAL DO FUNCIONÁRIO & ALARME) -->
+  <!-- ══════════════════════════════════════════ -->
+  <div id="panel-configuracao" class="panel">
+    <div class="card" style="padding:20px 18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:26px;">👷</span>
+          <div>
+            <div style="font-size:16px;font-weight:900;color:#fff;">Enviar Link do Portal do Funcionário</div>
+            <div style="font-size:11.5px;color:var(--muted);font-weight:500;">Ponto eletrônico e acompanhamento sem visualização de valores financeiros</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD DE CONTROLE DO ALARME DE PONTO (5 MIN ANTES) -->
+      <div style="background:linear-gradient(135deg, rgba(201,168,76,0.14), rgba(16,16,28,0.95));border:1.5px solid rgba(201,168,76,0.38);border-radius:12px;padding:12px 14px;margin-bottom:14px;box-shadow:0 4px 18px rgba(0,0,0,0.35);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:24px;">⏰</span>
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:13px;font-weight:900;color:#fff;">Alarme de Ponto (5 min antes)</span>
+                <span id="badge-alarme-status" style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:20px;background:#10b981;color:#fff;">ATIVO</span>
+              </div>
+              <div style="font-size:11px;color:var(--text2);margin-top:2px;">
+                Entrada, Almoço e Saída · <strong style="color:#f87171;">Não toca com Falta ou Doente</strong>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="btn btn-sec btn-xs" onclick="abrirConfigHorariosAlarmePonto()" style="padding:6px 10px;font-size:11px;border-color:rgba(201,168,76,0.4);color:var(--gold-light);background:rgba(201,168,76,0.1);" title="Ajustar horários dos 4 turnos">
+              ⚙️ Horários
+            </button>
+            <button type="button" class="btn btn-sec btn-xs" onclick="testarSomAlarmePonto()" style="padding:6px 10px;font-size:11px;" title="Testar som do alarme agora">
+              🔊 Testar
+            </button>
+          </div>
+        </div>
+        <!-- Badges dos 4 horários configurados -->
+        <div id="alarme-ponto-resumo-turnos" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);font-size:10.5px;text-align:center;">
+          <div style="background:rgba(0,0,0,0.35);padding:4px 6px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);">
+            <span style="color:var(--muted);display:block;font-size:9px;">Entrada</span>
+            <strong id="resumo-hora-ent" style="color:var(--gold-light);">08:00</strong>
+          </div>
+          <div style="background:rgba(0,0,0,0.35);padding:4px 6px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);">
+            <span style="color:var(--muted);display:block;font-size:9px;">Saída Almoço</span>
+            <strong id="resumo-hora-alm" style="color:var(--gold-light);">12:00</strong>
+          </div>
+          <div style="background:rgba(0,0,0,0.35);padding:4px 6px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);">
+            <span style="color:var(--muted);display:block;font-size:9px;">Volta Almoço</span>
+            <strong id="resumo-hora-vol" style="color:var(--gold-light);">13:00</strong>
+          </div>
+          <div style="background:rgba(0,0,0,0.35);padding:4px 6px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);">
+            <span style="color:var(--muted);display:block;font-size:9px;">Saída Final</span>
+            <strong id="resumo-hora-sai" style="color:var(--gold-light);">17:00</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTÕES DE AÇÃO PRINCIPAIS: ACESSAR & ADICIONAR NOVO FUNCIONÁRIO -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+        <button type="button" class="btn btn-primary" onclick="abrirPortalFuncionarioDireto()" style="width:100%;padding:11px 10px;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 6px 20px rgba(201,168,76,0.35);">
+          <span>🚀</span> <span>Acessar Portal</span>
+        </button>
+        <button type="button" class="btn btn-sec" onclick="abrirModalFuncionario()" style="width:100%;padding:11px 10px;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:7px;border-color:var(--gold);color:var(--gold-light);background:rgba(201,168,76,0.14);box-shadow:0 4px 16px rgba(201,168,76,0.18);">
+          <span>➕</span> <span>Adicionar</span>
+        </button>
+      </div>
+
+      <!-- BOTÃO DE AUTORIZAÇÃO DE CÓDIGOS DO FINANCEIRO PESSOAL -->
+      <div style="margin-bottom:12px;">
+        <button type="button" class="btn btn-sec" onclick="abrirModalLiberacoesFinanceiroPessoal()" style="width:100%;padding:9px 12px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;border-color:rgba(56,189,248,0.4);background:rgba(56,189,248,0.1);color:#38bdf8;box-shadow:0 3px 12px rgba(56,189,248,0.2);">
+          <span>🔑</span> <span>Autorizar Códigos de Edição (Financeiro Pessoal)</span>
+          <span id="badge-liberacoes-fin-count" style="background:#f59e0b;color:#000;font-size:10px;font-weight:900;padding:2px 6px;border-radius:999px;display:none;">0</span>
+        </button>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <input type="text" id="portal-func-busca" oninput="filtrarModalLinksFuncionarios()" placeholder="🔍 Buscar funcionário por nome ou cargo..." style="width:100%;padding:10px 14px;border-radius:10px;background:#080811;border:1px solid rgba(201,168,76,0.3);color:#fff;font-family:var(--font);font-size:13px;" />
+      </div>
+
+      <div id="portal-func-lista-cards" style="display:flex;flex-direction:column;gap:12px;">
+        <!-- Preenchido via JavaScript -->
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);flex-wrap:wrap;gap:10px;">
+        <button type="button" class="btn btn-sec btn-sm" onclick="abrirModalFuncionario()" style="font-size:11.5px;display:inline-flex;align-items:center;gap:5px;">
+          <span>➕</span> <span>Novo Colaborador</span>
+        </button>
+        <button type="button" class="btn btn-sec btn-sm" onclick="goTab('licenca')" style="font-size:11.5px;display:inline-flex;align-items:center;gap:5px;border-color:rgba(201,168,76,0.35);color:var(--gold-light);">
+          <span>🏢</span> <span>Personalizar Empresa / Licença</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <footer class="credits" id="footer-credits-main">SD Vidros · Itaitinga - CE · (85) 99611-9824 · @sdvidros</footer>
 </div>
 
@@ -3328,101 +3484,38 @@
   </div>
 </div>
 
-<!-- ══ MODAL LINKS DO PORTAL DO FUNCIONÁRIO ══ -->
-<div id="modal-portal-links-funcionario" class="modal-overlay" style="display:none" onclick="fecharModalLinksFuncionarios(event)">
-  <div class="modal-box" onclick="event.stopPropagation()" style="max-width:540px;padding:24px 20px;">
-    <div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <span style="font-size:26px;">👷</span>
-        <div>
-          <div style="font-size:16px;font-weight:900;color:#fff;">Enviar Link do Portal do Funcionário</div>
-          <div style="font-size:11.5px;color:var(--muted);font-weight:500;">Ponto eletrônico e acompanhamento sem visualização de valores financeiros</div>
-        </div>
-      </div>
-      <button class="modal-close" onclick="fecharModalLinksFuncionarios()">✕</button>
+<!-- ══ MODAL GALERIA DE IMAGENS DO ORÇAMENTO ══ -->
+<div id="modal-galeria-orcamento" class="modal-overlay" style="display:none;z-index:1000120;" onclick="fecharModalGaleriaOrcamento(event)">
+  <div class="modal-box" onclick="event.stopPropagation()" style="max-width:540px;padding:22px 20px;">
+    <div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <span>🖼️ Galeria do Orçamento / O.S.</span>
+      <button class="modal-close" onclick="fecharModalGaleriaOrcamento()">✕</button>
     </div>
-
-    <!-- CARD DE CONTROLE DO ALARME DE PONTO (5 MIN ANTES) -->
-    <div style="background:linear-gradient(135deg, rgba(201,168,76,0.14), rgba(16,16,28,0.95));border:1.5px solid rgba(201,168,76,0.38);border-radius:12px;padding:12px 14px;margin-bottom:14px;box-shadow:0 4px 18px rgba(0,0,0,0.35);">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span style="font-size:24px;">⏰</span>
-          <div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span style="font-size:13px;font-weight:900;color:#fff;">Alarme de Ponto (5 min antes)</span>
-              <span id="badge-alarme-status" style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:20px;background:#10b981;color:#fff;">ATIVO</span>
-            </div>
-            <div style="font-size:11px;color:var(--text2);margin-top:2px;">
-              Entrada, Almoço e Saída · <strong style="color:#f87171;">Não toca com Falta ou Doente</strong>
-            </div>
-          </div>
-        </div>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <button type="button" class="btn btn-sec btn-xs" onclick="abrirConfigHorariosAlarmePonto()" style="padding:6px 10px;font-size:11px;border-color:rgba(201,168,76,0.4);color:var(--gold-light);background:rgba(201,168,76,0.1);" title="Ajustar horários dos 4 turnos">
-            ⚙️ Horários
-          </button>
-          <button type="button" class="btn btn-sec btn-xs" onclick="testarSomAlarmePonto()" style="padding:6px 10px;font-size:11px;" title="Testar som do alarme agora">
-            🔊 Testar
-          </button>
-        </div>
-      </div>
-      <!-- Badges dos 4 horários configurados -->
-      <div id="alarme-ponto-resumo-turnos" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);font-size:10.5px;text-align:center;">
-        <div style="background:rgba(0,0,0,0.35);padding:4px 6px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);">
-          <span style="color:var(--muted);display:block;font-size:9px;">Entrada</span>
-          <strong id="resumo-hora-ent" style="color:var(--gold-light);">08:00</strong>
-        </div>
-        <div style="background:rgba(0,0,0,0.35);padding:4px 6px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);">
-          <span style="color:var(--muted);display:block;font-size:9px;">Saída Almoço</span>
-          <strong id="resumo-hora-alm" style="color:var(--gold-light);">12:00</strong>
-        </div>
-        <div style="background:rgba(0,0,0,0.35);padding:4px 6px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);">
-          <span style="color:var(--muted);display:block;font-size:9px;">Volta Almoço</span>
-          <strong id="resumo-hora-vol" style="color:var(--gold-light);">13:00</strong>
-        </div>
-        <div style="background:rgba(0,0,0,0.35);padding:4px 6px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);">
-          <span style="color:var(--muted);display:block;font-size:9px;">Saída Final</span>
-          <strong id="resumo-hora-sai" style="color:var(--gold-light);">17:00</strong>
-        </div>
-      </div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">As imagens adicionadas aqui aparecerão anexadas no PDF deste orçamento.</p>
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('orc-galeria-file-input').click()" style="flex:1;">➕ Adicionar Fotos</button>
+      <button type="button" class="btn btn-danger btn-sm" onclick="limparImagensOrcamento()">🗑️ Limpar Todas</button>
     </div>
+    <div id="modal-galeria-orc-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;max-height:360px;overflow-y:auto;"></div>
+  </div>
+</div>
 
-    <!-- BOTÕES DE AÇÃO PRINCIPAIS: ACESSAR & ADICIONAR NOVO FUNCIONÁRIO -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
-      <button type="button" class="btn btn-primary" onclick="abrirPortalFuncionarioDireto()" style="width:100%;padding:11px 10px;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 6px 20px rgba(201,168,76,0.35);">
-        <span>🚀</span> <span>Acessar Portal</span>
-      </button>
-      <button type="button" class="btn btn-sec" onclick="abrirModalFuncionario()" style="width:100%;padding:11px 10px;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:7px;border-color:var(--gold);color:var(--gold-light);background:rgba(201,168,76,0.14);box-shadow:0 4px 16px rgba(201,168,76,0.18);">
-        <span>➕</span> <span>Adicionar</span>
-      </button>
+<!-- ══ MODAL RATEIO PROPORCIONAL COMPLETO ══ -->
+<div id="modal-rateio-completo" class="modal-overlay" style="display:none;z-index:1000120;" onclick="fecharModalRateioCompleto(event)">
+  <div class="modal-box" onclick="event.stopPropagation()" style="max-width:560px;padding:22px 20px;">
+    <div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <span>📊 Rateio Proporcional Completo</span>
+      <button class="modal-close" onclick="fecharModalRateioCompleto()">✕</button>
     </div>
-
-    <!-- BOTÃO DE AUTORIZAÇÃO DE CÓDIGOS DO FINANCEIRO PESSOAL -->
-    <div style="margin-bottom:12px;">
-      <button type="button" class="btn btn-sec" onclick="abrirModalLiberacoesFinanceiroPessoal()" style="width:100%;padding:9px 12px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;border-color:rgba(56,189,248,0.4);background:rgba(56,189,248,0.1);color:#38bdf8;box-shadow:0 3px 12px rgba(56,189,248,0.2);">
-        <span>🔑</span> <span>Autorizar Códigos de Edição (Financeiro Pessoal)</span>
-        <span id="badge-liberacoes-fin-count" style="background:#f59e0b;color:#000;font-size:10px;font-weight:900;padding:2px 6px;border-radius:999px;display:none;">0</span>
-      </button>
-    </div>
-
-    <div style="margin-bottom:14px;">
-      <input type="text" id="portal-func-busca" oninput="filtrarModalLinksFuncionarios()" placeholder="🔍 Buscar funcionário por nome ou cargo..." style="width:100%;padding:10px 14px;border-radius:10px;background:#080811;border:1px solid rgba(201,168,76,0.3);color:#fff;font-family:var(--font);font-size:13px;" />
-    </div>
-
-    <div id="portal-func-lista-cards" style="max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding-right:4px;">
-      <!-- Preenchido via JavaScript -->
-    </div>
-
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);flex-wrap:wrap;gap:10px;">
-      <button type="button" class="btn btn-sec btn-sm" onclick="abrirModalFuncionario()" style="font-size:11.5px;display:inline-flex;align-items:center;gap:5px;">
-        <span>➕</span> <span>Novo Colaborador</span>
-      </button>
-      <button type="button" class="btn btn-primary btn-sm" onclick="fecharModalLinksFuncionarios()">
-        Concluir
-      </button>
+    <div id="modal-rateio-completo-body" style="max-height:440px;overflow-y:auto;"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-sec btn-sm" onclick="resetarPadraoRateio()">↺ Restaurar Padrão</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="salvarDirecionamentoRateio();fecharModalRateioCompleto();">💾 Salvar e Fechar</button>
     </div>
   </div>
 </div>
+
+<!-- (Conteúdo movido para #panel-configuracao) -->
 
 <script>
 // ══════════════════════════════════════════════
@@ -4215,23 +4308,24 @@ function getUser() {
 //  TABS
 // ══════════════════════════════════════════════
 function goTab(t) {
-  ['orcamento','historico','financeiro','agenda','cronograma','produtos','clientes','ponto','contratos','usuarios','licenca','camera'].forEach(p => {
+  ['orcamento','historico','financeiro','agenda','cronograma','produtos','clientes','ponto','contratos','usuarios','licenca','camera','configuracao'].forEach(p => {
     const pan = document.getElementById('panel-'+p);
     if (pan) pan.classList.toggle('active', p===t);
     const tab = document.getElementById('tab-'+p);
     if (tab) tab.classList.toggle('active', p===t);
   });
-  if (t==='historico')  { renderHist(); sincronizarStatusContratos(); }
-  if (t==='financeiro') { renderFinanceiro(); }
-  if (t==='agenda')     { renderAgenda(); }
-  if (t==='cronograma') { if (typeof renderCronogramaView === 'function') renderCronogramaView(); }
-  if (t==='produtos')   { atualizarBannerSelecaoProduto(); renderProdutos(); }
-  if (t==='clientes')   renderCli();
-  if (t==='ponto')      { renderPontoView(); }
-  if (t==='contratos')  { renderHist(); renderSelectContratos(); carregarListaContratos(); sincronizarStatusContratos(); }
-  if (t==='usuarios')   renderUsuarios();
-  if (t==='licenca')    renderPainelLicenca();
-  if (t==='camera')     inicializarCameraUltraZoom(); else pausarCameraUltraZoom();
+  if (t==='historico')    { renderHist(); sincronizarStatusContratos(); }
+  if (t==='financeiro')   { renderFinanceiro(); }
+  if (t==='agenda')       { renderAgenda(); }
+  if (t==='cronograma')   { if (typeof renderCronogramaView === 'function') renderCronogramaView(); }
+  if (t==='produtos')     { atualizarBannerSelecaoProduto(); renderProdutos(); }
+  if (t==='clientes')     renderCli();
+  if (t==='ponto')        { renderPontoView(); }
+  if (t==='contratos')    { renderHist(); renderSelectContratos(); carregarListaContratos(); sincronizarStatusContratos(); }
+  if (t==='usuarios')     renderUsuarios();
+  if (t==='licenca')      renderPainelLicenca();
+  if (t==='configuracao') { renderizarModalLinksFuncionarios(); if (typeof renderizarListaCodigosEmpresa === 'function') renderizarListaCodigosEmpresa(); }
+  if (t==='camera')       inicializarCameraUltraZoom(); else pausarCameraUltraZoom();
 }
 
 // ══════════════════════════════════════════════
@@ -4394,9 +4488,10 @@ function usarProdutoDoCatalogo(pId) {
   atualizarBannerSelecaoProduto();
   goTab('orcamento');
   setTimeout(() => {
-    const list = document.getElementById('itens-lista');
-    if (list && list.lastElementChild) {
-      list.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const tbodies = document.querySelectorAll('#ambientes-lista-container .ambiente-itens-tbody');
+    const lastTbody = tbodies.length ? tbodies[tbodies.length - 1] : null;
+    if (lastTbody && lastTbody.lastElementChild) {
+      lastTbody.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }, 100);
 }
@@ -4453,10 +4548,586 @@ function salvarItemNoCatalogo(id) {
   renderProdutos();
 }
 
-function addItem(desc='', qtd='1', cor='', alt='', larg='', v_m2='', v_unit='', bizt='') {
+// ══════════════════════════════════════════════
+//  AMBIENTES, GALERIA ANEXADA, ABAS & RATEIO PROPORCIONAL
+// ══════════════════════════════════════════════
+let orcAmbientes = [];
+let orcAmbienteAtivoId = null;
+let orcAmbienteSeq = 0;
+let orcImagensAnexadas = [];
+let orcAbasVisiveis = true;
+
+const RATEIO_CATEGORIAS_PADRAO = [
+  { id: 'material', nome: 'Material', cor: '#3b82f6', percent: 40 },
+  { id: 'funcionario', nome: 'Funcionário', cor: '#10b981', percent: 20 },
+  { id: 'escritorio', nome: 'Escritório', cor: '#8b5cf6', percent: 10 },
+  { id: 'almoco', nome: 'Almoço', cor: '#f59e0b', percent: 5 },
+  { id: 'frete', nome: 'Frete', cor: '#06b6d4', percent: 5 },
+  { id: 'lucro', nome: 'Lucro da empresa', cor: '#22c55e', percent: 20 }
+];
+
+function carregarDirecionamentoRateioSalvo() {
+  try {
+    const empId = localStorage.getItem('sdv_licenca_ativa') || 'sdvidros';
+    const raw = localStorage.getItem('sdv_rateio_padrao_' + empId);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length) return parsed.map(c => ({ ...c }));
+    }
+  } catch (_) {}
+  return RATEIO_CATEGORIAS_PADRAO.map(c => ({ ...c }));
+}
+
+let orcRateioCategorias = carregarDirecionamentoRateioSalvo();
+
+function toggleAbasOrcamento() {
+  orcAbasVisiveis = !orcAbasVisiveis;
+  const tabsEl = document.querySelector('.tabs');
+  const btn = document.getElementById('btn-toggle-abas-orc');
+  if (tabsEl) tabsEl.style.display = orcAbasVisiveis ? 'flex' : 'none';
+  if (btn) btn.textContent = orcAbasVisiveis ? '↑ Abas' : '↓ Abas';
+}
+
+function toggleDadosClienteOrcamento(forcarAbrir = null) {
+  const body = document.getElementById('orc-dados-cliente-body');
+  const seta = document.getElementById('orc-dados-cli-seta');
+  if (!body) return;
+  const abrir = (forcarAbrir !== null) ? !!forcarAbrir : (body.style.display === 'none');
+  body.style.display = abrir ? 'block' : 'none';
+  if (seta) seta.textContent = abrir ? '▲' : '▼';
+}
+
+function atualizarResumoClienteOrc() {
+  const pill = document.getElementById('orc-cliente-resumo-pill');
+  const nome = (document.getElementById('o-nome') && document.getElementById('o-nome').value || '').trim();
+  const tel = (document.getElementById('o-tel') && document.getElementById('o-tel').value || '').trim();
+  if (!pill) return;
+  if (nome) {
+    pill.textContent = tel ? `${nome} · ${tel}` : nome;
+    pill.style.display = 'inline-block';
+  } else {
+    pill.style.display = 'none';
+  }
+}
+
+function salvarClienteDoOrcamento() {
+  const nome = (document.getElementById('o-nome') && document.getElementById('o-nome').value || '').trim();
+  const tel = (document.getElementById('o-tel') && document.getElementById('o-tel').value || '').trim();
+  const cnpj = (document.getElementById('o-cnpj') && document.getElementById('o-cnpj').value || '').trim();
+  const bairroCidade = (document.getElementById('o-bairro') && document.getElementById('o-bairro').value || '').trim();
+  const end = (document.getElementById('o-end') && document.getElementById('o-end').value || '').trim();
+  const num = (document.getElementById('o-num') && document.getElementById('o-num').value || '').trim();
+  const apto = (document.getElementById('o-apto') && document.getElementById('o-apto').value || '').trim();
+
+  if (!nome) {
+    toggleDadosClienteOrcamento(true);
+    const inp = document.getElementById('o-nome');
+    if (inp) inp.focus();
+    alert('Preencha o nome do cliente em "Dados do Cliente e Local" antes de salvar.');
+    return;
+  }
+
+  let bairro = bairroCidade;
+  let cidade = 'Itaitinga';
+  if (bairroCidade.includes(',')) {
+    const pts = bairroCidade.split(',').map(s => s.trim());
+    bairro = pts[0] || '';
+    cidade = pts[1] || 'Itaitinga';
+  }
+
+  const telLimpo = tel.replace(/\D/g, '');
+  let cli = clientes.find(c => {
+    const cTel = String(c.whatsapp || '').replace(/\D/g, '');
+    return (telLimpo && cTel && (cTel === telLimpo || cTel.includes(telLimpo) || telLimpo.includes(cTel))) ||
+           (c.nome && c.nome.toLowerCase().trim() === nome.toLowerCase().trim());
+  });
+
+  if (cli) {
+    cli.nome = nome;
+    if (tel) cli.whatsapp = tel;
+    if (cnpj) cli.cnpj = cnpj;
+    if (bairro) cli.bairro = bairro;
+    if (cidade) cli.cidade = cidade;
+    if (end) cli.endereco = end;
+    if (num) cli.numero = num;
+    if (apto) cli.complemento = apto;
+  } else {
+    clientes.push({
+      id: Date.now(),
+      nome,
+      whatsapp: tel,
+      cnpj,
+      bairro,
+      cidade,
+      endereco: end,
+      numero: num,
+      complemento: apto,
+      data_cadastro: new Date().toLocaleDateString('pt-BR')
+    });
+  }
+  save(K.clients, clientes);
+  renderCli();
+  atualizarResumoClienteOrc();
+  const btn = document.getElementById('btn-salvar-cli-orc');
+  if (btn) {
+    const orig = btn.innerHTML;
+    btn.innerHTML = '✓ Cliente Salvo!';
+    setTimeout(() => { btn.innerHTML = orig; }, 2200);
+  }
+}
+
+function garantirAmbientePadrao() {
+  if (!orcAmbientes.length) {
+    const id = ++orcAmbienteSeq;
+    orcAmbientes.push({ id, nome: 'Ambiente Principal', taxaPercent: 0, obs: '' });
+    orcAmbienteAtivoId = id;
+    renderizarEstruturaAmbientes();
+  }
+  return orcAmbientes.find(a => a.id === orcAmbienteAtivoId) || orcAmbientes[orcAmbientes.length - 1];
+}
+
+function criarCardAmbienteDOM(amb) {
+  const card = document.createElement('div');
+  card.id = 'amb-card-' + amb.id;
+  card.dataset.ambId = String(amb.id);
+  card.style.cssText = 'background:#0b0b14;border:1.5px solid rgba(201,168,76,0.32);border-radius:14px;padding:12px;transition:border-color 0.2s;';
+  card.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <button type="button" onclick="renomearAmbienteOrc(${amb.id})" title="Clique para renomear este ambiente" style="display:inline-flex;align-items:center;gap:7px;background:rgba(201,168,76,0.12);border:1.5px solid var(--gold);color:var(--gold-light);padding:7px 14px;border-radius:10px;font-size:13px;font-weight:900;cursor:pointer;font-family:var(--font);max-width:66%;overflow:hidden;">
+        <span>🛋️</span>
+        <span id="amb-nome-label-${amb.id}" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(amb.nome)}</span>
+      </button>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button type="button" onclick="abrirUploadGaleriaOrcamento(${amb.id})" style="display:inline-flex;align-items:center;gap:5px;background:rgba(14,165,233,0.14);border:1.5px solid rgba(56,189,248,0.45);color:#7dd3fc;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;font-family:var(--font);">
+          🖼️ Galeria
+        </button>
+        <button type="button" class="btn-rem-amb" onclick="removerAmbienteOrc(${amb.id})" title="Remover ambiente" style="display:${orcAmbientes.length > 1 ? 'inline-flex' : 'none'};align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.35);color:#fca5a5;cursor:pointer;font-weight:900;">✕</button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
+      <div style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.35);border-radius:9px;padding:7px 12px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;font-weight:800;color:#93c5fd;">📦 Valor Produtos:</span>
+        <span id="amb-prod-${amb.id}" style="font-size:13px;font-weight:900;color:#fff;">R$ 0,00</span>
+      </div>
+      <div style="background:rgba(14,165,233,0.1);border:1px solid rgba(56,189,248,0.35);border-radius:9px;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:12px;font-weight:800;color:#7dd3fc;">🔧 Valor Serviço:</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="amb-serv-${amb.id}" style="font-size:13px;font-weight:900;color:#fff;">R$ 0,00</span>
+          <div style="display:inline-flex;align-items:center;gap:3px;background:#07131d;border:1px solid rgba(56,189,248,0.45);border-radius:7px;padding:2px 7px;">
+            <input type="text" id="amb-taxa-${amb.id}" inputmode="decimal" value="${amb.taxaPercent ? formatarCampoTaxa({ value: amb.taxaPercent }) : '0'}"
+              onfocus="limparAoFocar(this)"
+              oninput="aoMudarTaxaAmbiente(${amb.id}, this.value)"
+              onblur="if(!this.value.trim()){this.value='0';}aoMudarTaxaAmbiente(${amb.id}, this.value);"
+              style="width:40px;background:transparent;border:none;color:#7dd3fc;font-weight:900;font-size:12px;text-align:right;outline:none;padding:2px;">
+            <span style="font-size:11px;font-weight:900;color:#7dd3fc;">%</span>
+          </div>
+        </div>
+      </div>
+      <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.38);border-radius:9px;padding:7px 12px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;font-weight:800;color:#6ee7b7;">💰 Valor Total:</span>
+        <span id="amb-tot-${amb.id}" style="font-size:13.5px;font-weight:900;color:#4ade80;">R$ 0,00</span>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+      <span style="font-size:11.5px;font-weight:800;color:var(--gold-light);white-space:nowrap;">📝 Observações:</span>
+      <input type="text" id="amb-obs-${amb.id}" value="${esc(amb.obs || '')}" oninput="aoMudarObsAmbiente(${amb.id}, this.value)" placeholder="Observações deste ambiente (ex: medidas, puxadores...)" style="flex:1;min-width:120px;padding:7px 10px;background:#07070d;border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:var(--text);font-size:12px;font-family:var(--font);">
+    </div>
+
+    <div class="calc-table-wrap" style="margin-bottom:0;">
+      <table class="calc-table">
+        <thead>
+          <tr>
+            <th style="width:48px;text-align:center">QTD</th>
+            <th style="min-width:240px">DESCRIÇÃO (PRODUTO / SERVIÇO)</th>
+            <th style="width:90px">COR</th>
+            <th style="width:65px">ALT.(m)</th>
+            <th style="width:65px">LARG.(m)</th>
+            <th style="width:75px">M² (ÁREA)</th>
+            <th style="width:85px">V. M² (R$)</th>
+            <th style="width:85px">V. UNIT.(R$)</th>
+            <th style="width:90px">BIZT./LAP.</th>
+            <th style="width:95px">TOTAL (R$)</th>
+            <th style="width:36px;text-align:center"></th>
+          </tr>
+        </thead>
+        <tbody id="amb-itens-${amb.id}" class="ambiente-itens-tbody" data-amb-id="${amb.id}"></tbody>
+      </table>
+    </div>
+  `;
+  card.addEventListener('click', () => { orcAmbienteAtivoId = amb.id; });
+  return card;
+}
+
+function renderizarEstruturaAmbientes() {
+  const cont = document.getElementById('ambientes-lista-container');
+  if (!cont) return;
+  cont.innerHTML = '';
+  orcAmbientes.forEach(amb => {
+    cont.appendChild(criarCardAmbienteDOM(amb));
+  });
+  atualizarVisibilidadeBotoesRemoverAmbiente();
+}
+
+function atualizarVisibilidadeBotoesRemoverAmbiente() {
+  const show = orcAmbientes.length > 1 ? 'inline-flex' : 'none';
+  document.querySelectorAll('#ambientes-lista-container .btn-rem-amb').forEach(btn => {
+    btn.style.display = show;
+  });
+}
+
+function adicionarNovoAmbiente(nomeCustom = null) {
+  const sugestao = `Ambiente ${orcAmbientes.length + 1}`;
+  const nome = nomeCustom !== null ? nomeCustom : prompt('Nome do novo ambiente (ex: Sala, Cozinha, Banheiro Social, Loja - exposição):', sugestao);
+  if (nome === null) return;
+  const nomeLimpo = String(nome || '').trim() || sugestao;
+  const id = ++orcAmbienteSeq;
+  const amb = { id, nome: nomeLimpo, taxaPercent: 0, obs: '' };
+  orcAmbientes.push(amb);
+  orcAmbienteAtivoId = id;
+  const cont = document.getElementById('ambientes-lista-container');
+  if (cont) {
+    cont.appendChild(criarCardAmbienteDOM(amb));
+    atualizarVisibilidadeBotoesRemoverAmbiente();
+  }
+  addItem('', '1', '', '', '', '', '', '', id);
+  const card = document.getElementById('amb-card-' + id);
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function renomearAmbienteOrc(ambId) {
+  const amb = orcAmbientes.find(a => a.id === ambId);
+  if (!amb) return;
+  const novo = prompt('Renomear ambiente:', amb.nome);
+  if (novo === null) return;
+  const limpo = novo.trim();
+  if (!limpo) return;
+  amb.nome = limpo;
+  const lbl = document.getElementById('amb-nome-label-' + ambId);
+  if (lbl) lbl.textContent = limpo;
+}
+
+function removerAmbienteOrc(ambId) {
+  if (orcAmbientes.length <= 1) {
+    alert('O orçamento precisa manter pelo menos 1 ambiente.');
+    return;
+  }
+  const amb = orcAmbientes.find(a => a.id === ambId);
+  if (!confirm(`Remover o ambiente "${amb ? amb.nome : ''}" e seus itens?`)) return;
+  orcAmbientes = orcAmbientes.filter(a => a.id !== ambId);
+  const card = document.getElementById('amb-card-' + ambId);
+  if (card) card.remove();
+  if (orcAmbienteAtivoId === ambId) {
+    orcAmbienteAtivoId = orcAmbientes[0] ? orcAmbientes[0].id : null;
+  }
+  atualizarVisibilidadeBotoesRemoverAmbiente();
+  calcTotal();
+}
+
+function aoMudarTaxaAmbiente(ambId, val) {
+  const amb = orcAmbientes.find(a => a.id === ambId);
+  if (!amb) return;
+  amb.taxaPercent = parseNum(val);
+  calcTotal();
+}
+
+function aoMudarObsAmbiente(ambId, val) {
+  const amb = orcAmbientes.find(a => a.id === ambId);
+  if (amb) amb.obs = val;
+}
+
+function abrirUploadGaleriaOrcamento(ambId = null) {
+  if (ambId) orcAmbienteAtivoId = ambId;
+  abrirModalGaleriaOrcamento();
+}
+
+function processarUploadImagensOrcamento(event) {
+  const files = Array.from((event && event.target && event.target.files) || []);
+  if (!files.length) return;
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      const img = new Image();
+      img.onload = function() {
+        const maxW = 900;
+        const scale = img.width > maxW ? (maxW / img.width) : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        orcImagensAnexadas.push({
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          url: dataUrl,
+          nome: file.name || 'Foto'
+        });
+        atualizarResumoImagensOrcamento();
+        renderModalGaleriaOrcamento();
+      };
+      img.src = evt.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  event.target.value = '';
+}
+
+function atualizarResumoImagensOrcamento() {
+  const el = document.getElementById('orc-imagens-resumo');
+  if (!el) return;
+  const qtd = orcImagensAnexadas.length;
+  el.textContent = qtd > 0
+    ? `${qtd} ${qtd === 1 ? 'foto anexada' : 'fotos anexadas'} · Serão incluídas no PDF`
+    : 'Nenhuma foto anexada · Clique em Galeria';
+}
+
+function abrirModalGaleriaOrcamento() {
+  const m = document.getElementById('modal-galeria-orcamento');
+  if (m) {
+    renderModalGaleriaOrcamento();
+    m.style.display = 'flex';
+  }
+}
+
+function fecharModalGaleriaOrcamento(e) {
+  if (e && e.target && e.target !== document.getElementById('modal-galeria-orcamento')) return;
+  const m = document.getElementById('modal-galeria-orcamento');
+  if (m) m.style.display = 'none';
+}
+
+function renderModalGaleriaOrcamento() {
+  const grid = document.getElementById('modal-galeria-orc-grid');
+  if (!grid) return;
+  if (!orcImagensAnexadas.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--muted);font-size:12.5px;">Nenhuma foto anexada ainda. Clique em "➕ Adicionar Fotos".</div>';
+    return;
+  }
+  grid.innerHTML = orcImagensAnexadas.map((im, idx) => `
+    <div style="background:#0a0a12;border:1px solid rgba(56,189,248,0.3);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;">
+      <img src="${im.url}" alt="Anexo ${idx + 1}" style="width:100%;height:105px;object-fit:cover;display:block;">
+      <div style="padding:6px;display:flex;justify-content:space-between;align-items:center;gap:4px;">
+        <span style="font-size:10.5px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Foto ${idx + 1}</span>
+        <button type="button" onclick="removerImagemOrcamento(${idx})" style="background:rgba(239,68,68,0.18);border:none;color:#fca5a5;border-radius:6px;padding:2px 7px;font-size:11px;cursor:pointer;">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function removerImagemOrcamento(idx) {
+  orcImagensAnexadas.splice(idx, 1);
+  atualizarResumoImagensOrcamento();
+  renderModalGaleriaOrcamento();
+}
+
+function limparImagensOrcamento() {
+  if (!orcImagensAnexadas.length) return;
+  if (!confirm('Remover todas as imagens anexadas deste orçamento?')) return;
+  orcImagensAnexadas = [];
+  atualizarResumoImagensOrcamento();
+  renderModalGaleriaOrcamento();
+}
+
+function obterTotalOrcamentoNumerico() {
+  const elTotal = document.getElementById('total');
+  return parseNum(elTotal ? elTotal.textContent : 0);
+}
+
+function renderRateioProporcional() {
+  const totalOrc = obterTotalOrcamentoNumerico();
+  const totalEl = document.getElementById('rateio-total-orcamento');
+  const badgeEl = document.getElementById('rateio-status-badge');
+  const barraEl = document.getElementById('rateio-barra-progresso');
+  const listaEl = document.getElementById('rateio-categorias-lista');
+  if (!listaEl) return;
+
+  if (totalEl) totalEl.textContent = 'R$ ' + formatarValorPtBr(totalOrc);
+
+  const somaPct = orcRateioCategorias.reduce((acc, c) => acc + (Number(c.percent) || 0), 0);
+  if (badgeEl) {
+    const pctFmt = somaPct.toFixed(1);
+    if (somaPct > 100.05) {
+      badgeEl.textContent = `⚠️ ${pctFmt}% (Excedeu)`;
+      badgeEl.style.background = 'rgba(239,68,68,0.18)';
+      badgeEl.style.borderColor = 'rgba(239,68,68,0.5)';
+      badgeEl.style.color = '#fca5a5';
+    } else if (Math.abs(somaPct - 100) <= 0.1) {
+      badgeEl.textContent = `✅ ${pctFmt}%`;
+      badgeEl.style.background = 'rgba(16,185,129,0.18)';
+      badgeEl.style.borderColor = 'rgba(16,185,129,0.45)';
+      badgeEl.style.color = '#4ade80';
+    } else {
+      badgeEl.textContent = `🟡 ${pctFmt}%`;
+      badgeEl.style.background = 'rgba(245,158,11,0.18)';
+      badgeEl.style.borderColor = 'rgba(245,158,11,0.45)';
+      badgeEl.style.color = '#fcd34d';
+    }
+  }
+
+  if (barraEl) {
+    const base = Math.max(somaPct, 100);
+    barraEl.innerHTML = orcRateioCategorias.map(c => {
+      const w = Math.max(0, ((Number(c.percent) || 0) / base) * 100);
+      return `<div title="${esc(c.nome)}: ${(Number(c.percent) || 0).toFixed(1)}%" style="width:${w.toFixed(2)}%;background:${c.cor || '#6366f1'};height:100%;"></div>`;
+    }).join('');
+  }
+
+  listaEl.innerHTML = orcRateioCategorias.map((c, idx) => {
+    const valCat = totalOrc * ((Number(c.percent) || 0) / 100);
+    const valFmt = formatarValorPtBr(valCat);
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;">
+        <button type="button" onclick="configurarCategoriaRateio(${idx})" style="flex:1;min-width:105px;display:flex;align-items:center;justify-content:space-between;gap:6px;background:#090913;border:1.5px solid ${c.cor || '#6366f1'};border-radius:10px;padding:8px 10px;cursor:pointer;color:#fff;font-family:var(--font);overflow:hidden;" title="Configurar ${esc(c.nome)} (${(Number(c.percent) || 0).toFixed(1)}%)">
+          <span style="display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;">
+            <span style="width:8px;height:8px;border-radius:50%;background:${c.cor || '#6366f1'};flex-shrink:0;"></span>
+            <span style="font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.nome)}</span>
+          </span>
+          <span style="font-size:11px;color:var(--muted);flex-shrink:0;">⚙️</span>
+        </button>
+        <div style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);border-radius:9px;padding:7px 8px;font-size:11px;font-weight:800;color:#4ade80;white-space:nowrap;">
+          Saldo: R$ ${valFmt}
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <span style="font-size:11.5px;color:var(--muted);font-weight:700;">R$</span>
+          <input type="text" inputmode="decimal" value="${valFmt}"
+            onfocus="limparAoFocar(this)"
+            onblur="aoEditarValorRateio(${idx}, this.value)"
+            onkeydown="if(event.key==='Enter'){this.blur();}"
+            style="width:74px;padding:7px 6px;background:#090913;border:1px solid rgba(255,255,255,0.16);border-radius:8px;color:#fff;font-size:12px;font-weight:800;text-align:right;font-family:var(--font);">
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function aoEditarValorRateio(idx, valStr) {
+  const cat = orcRateioCategorias[idx];
+  if (!cat) return;
+  const totalOrc = obterTotalOrcamentoNumerico();
+  const num = Math.max(0, parseNum(valStr));
+  if (totalOrc > 0) {
+    cat.percent = (num / totalOrc) * 100;
+  }
+  renderRateioProporcional();
+}
+
+function configurarCategoriaRateio(idx) {
+  const cat = orcRateioCategorias[idx];
+  if (!cat) return;
+  const novaPct = prompt(`Configurar "${cat.nome}"\nPercentual atual: ${Number(cat.percent || 0).toFixed(1)}%\n\nDigite o novo percentual (%) ou digite "excluir" para remover esta categoria:`, String(Number(cat.percent || 0).toFixed(1)).replace('.', ','));
+  if (novaPct === null) return;
+  const limpo = novaPct.trim().toLowerCase();
+  if (limpo === 'excluir' || limpo === 'remover') {
+    if (orcRateioCategorias.length <= 1) {
+      alert('É necessário manter pelo menos 1 categoria no rateio.');
+      return;
+    }
+    orcRateioCategorias.splice(idx, 1);
+    renderRateioProporcional();
+    return;
+  }
+  const pctNum = Math.max(0, parseNum(novaPct));
+  cat.percent = pctNum;
+  const novoNome = prompt('Nome da categoria (deixe igual ou altere):', cat.nome);
+  if (novoNome && novoNome.trim()) cat.nome = novoNome.trim();
+  renderRateioProporcional();
+}
+
+function adicionarCategoriaRateio() {
+  const nome = prompt('Nome da nova categoria do rateio (ex: Impostos, Comissão, Reserva):');
+  if (!nome || !nome.trim()) return;
+  const pctStr = prompt(`Qual percentual (%) destinar para "${nome.trim()}"?`, '5');
+  if (pctStr === null) return;
+  const paleta = ['#ec4899', '#eab308', '#14b8a6', '#f97316', '#a855f7', '#38bdf8'];
+  const cor = paleta[orcRateioCategorias.length % paleta.length];
+  orcRateioCategorias.push({
+    id: 'cat_' + Date.now(),
+    nome: nome.trim(),
+    cor,
+    percent: Math.max(0, parseNum(pctStr))
+  });
+  renderRateioProporcional();
+}
+
+function salvarDirecionamentoRateio() {
+  try {
+    const empId = localStorage.getItem('sdv_licenca_ativa') || 'sdvidros';
+    localStorage.setItem('sdv_rateio_padrao_' + empId, JSON.stringify(orcRateioCategorias));
+    alert('✅ Direcionamento do Rateio salvo com sucesso! (Oculto ao cliente no PDF)');
+  } catch (e) {
+    alert('Erro ao salvar direcionamento: ' + (e.message || e));
+  }
+}
+
+function resetarPadraoRateio() {
+  orcRateioCategorias = RATEIO_CATEGORIAS_PADRAO.map(c => ({ ...c }));
+  renderRateioProporcional();
+  abrirModalRateioCompleto();
+}
+
+function abrirModalRateioCompleto() {
+  const modal = document.getElementById('modal-rateio-completo');
+  const body = document.getElementById('modal-rateio-completo-body');
+  if (!modal || !body) return;
+  const totalOrc = obterTotalOrcamentoNumerico();
+  const somaPct = orcRateioCategorias.reduce((acc, c) => acc + (Number(c.percent) || 0), 0);
+  const totalAlocado = totalOrc * (somaPct / 100);
+  const restante = totalOrc - totalAlocado;
+
+  body.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;">
+      <div style="background:#0a0a12;border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:10px;">
+        <div style="font-size:10px;color:var(--muted);font-weight:700;">TOTAL ORÇAMENTO</div>
+        <div style="font-size:14px;font-weight:900;color:var(--gold-light);margin-top:3px;">R$ ${formatarValorPtBr(totalOrc)}</div>
+      </div>
+      <div style="background:#0a0a12;border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:10px;">
+        <div style="font-size:10px;color:var(--muted);font-weight:700;">TOTAL ALOCADO (${somaPct.toFixed(1)}%)</div>
+        <div style="font-size:14px;font-weight:900;color:#fff;margin-top:3px;">R$ ${formatarValorPtBr(totalAlocado)}</div>
+      </div>
+      <div style="background:#0a0a12;border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:10px;">
+        <div style="font-size:10px;color:var(--muted);font-weight:700;">SALDO RESTANTE</div>
+        <div style="font-size:14px;font-weight:900;color:${restante < -0.01 ? '#f87171' : '#4ade80'};margin-top:3px;">R$ ${formatarValorPtBr(restante)}</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      ${orcRateioCategorias.map((c, idx) => {
+        const val = totalOrc * ((Number(c.percent) || 0) / 100);
+        return `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0a0a12;border:1px solid ${c.cor || '#6366f1'};border-radius:10px;padding:10px 12px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="width:10px;height:10px;border-radius:50%;background:${c.cor || '#6366f1'};"></span>
+              <div>
+                <div style="font-size:13px;font-weight:800;color:#fff;">${esc(c.nome)}</div>
+                <div style="font-size:11px;color:var(--muted);">${(Number(c.percent) || 0).toFixed(1)}% do orçamento</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong style="font-size:13.5px;color:#4ade80;">R$ ${formatarValorPtBr(val)}</strong>
+              <button type="button" class="btn btn-sec btn-xs" onclick="configurarCategoriaRateio(${idx});abrirModalRateioCompleto();" style="padding:4px 8px;">⚙️</button>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+  modal.style.display = 'flex';
+}
+
+function fecharModalRateioCompleto(e) {
+  if (e && e.target && e.target !== document.getElementById('modal-rateio-completo')) return;
+  const m = document.getElementById('modal-rateio-completo');
+  if (m) m.style.display = 'none';
+}
+
+function addItem(desc='', qtd='1', cor='', alt='', larg='', v_m2='', v_unit='', bizt='', ambIdParam=null) {
+  const ambAlvo = (ambIdParam ? orcAmbientes.find(a => a.id === ambIdParam) : null) || garantirAmbientePadrao();
+  const tbody = document.getElementById('amb-itens-' + ambAlvo.id);
+  if (!tbody) return;
+
   const id = ++itemId;
   const tr = document.createElement('tr');
   tr.id = 'item-' + id;
+  tr.dataset.ambId = String(ambAlvo.id);
 
   // Formata valores iniciais no padrão brasileiro (ex: 249,00)
   const v_m2_formatado = (v_m2 !== '' && v_m2 != null) ? formatarValorPtBr(v_m2) : '';
@@ -4523,7 +5194,7 @@ function addItem(desc='', qtd='1', cor='', alt='', larg='', v_m2='', v_unit='', 
         <button class="item-del" onclick="document.getElementById('item-${id}').remove();calcTotal()" title="Remover">✕</button>
       </div>
     </td>`;
-  document.getElementById('itens-lista').appendChild(tr);
+  tbody.appendChild(tr);
   calcItem(id);
 }
 
@@ -4638,14 +5309,17 @@ function alternarTipoDesconto(tipo) {
   tipoDesconto = tipo;
   const btnRs = document.getElementById('btn-desc-rs');
   const btnPc = document.getElementById('btn-desc-pc');
+  const prefixo = document.getElementById('desc-prefixo');
   const sufixo = document.getElementById('desc-sufixo');
   if (tipo === 'moeda') {
-    if (btnRs) { btnRs.style.background = 'rgba(239,68,68,0.55)'; btnRs.style.color = '#fff'; }
+    if (btnRs) { btnRs.style.background = 'rgba(239,68,68,0.65)'; btnRs.style.color = '#fff'; }
     if (btnPc) { btnPc.style.background = 'transparent'; btnPc.style.color = '#f87171'; }
+    if (prefixo) prefixo.style.display = 'inline';
     if (sufixo) sufixo.textContent = '';
   } else {
-    if (btnPc) { btnPc.style.background = 'rgba(239,68,68,0.55)'; btnPc.style.color = '#fff'; }
+    if (btnPc) { btnPc.style.background = 'rgba(239,68,68,0.65)'; btnPc.style.color = '#fff'; }
     if (btnRs) { btnRs.style.background = 'transparent'; btnRs.style.color = '#f87171'; }
+    if (prefixo) prefixo.style.display = 'none';
     if (sufixo) sufixo.textContent = '%';
   }
   recalcularTotaisGerais('desconto');
@@ -4709,66 +5383,86 @@ function recalcularTotaisGerais(campoOrigem = '') {
   // Total do Orçamento = Produtos + Serviço (Mão de Obra) + Frete - Desconto
   const subtotalAntesDesc = valProd + valServ + valFrete;
   let valDescontoFinal = 0;
+  const elDescCalc = document.getElementById('desc-calc-info');
   if (tipoDesconto === 'percent') {
     valDescontoFinal = subtotalAntesDesc * (valDesc / 100);
-    const elDescCalc = document.getElementById('desc-calc-info');
-    if (elDescCalc && valDesc > 0) {
-      elDescCalc.textContent = `= R$ ${formatarValorPtBr(valDescontoFinal)} de desconto`;
-    } else if (elDescCalc) {
-      elDescCalc.textContent = '';
+    if (elDescCalc) {
+      elDescCalc.textContent = valDesc > 0
+        ? `= R$ ${formatarValorPtBr(valDescontoFinal)} (${valDesc.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% s/ total)`
+        : '= 0% s/ total';
     }
   } else {
     valDescontoFinal = valDesc;
-    const elDescCalc = document.getElementById('desc-calc-info');
-    if (elDescCalc) elDescCalc.textContent = '';
+    if (elDescCalc) {
+      const pctEquiv = subtotalAntesDesc > 0 ? ((valDesc / subtotalAntesDesc) * 100) : 0;
+      elDescCalc.textContent = `= ${pctEquiv.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% s/ total`;
+    }
   }
   const totalFinal = Math.max(0, subtotalAntesDesc - valDescontoFinal);
   const elTotal = document.getElementById('total');
   if (elTotal) {
     elTotal.textContent = 'R$ ' + formatarValorPtBr(totalFinal);
   }
+  if (typeof renderRateioProporcional === 'function') renderRateioProporcional();
   return totalFinal;
 }
 
 function calcTotal() {
   let somaProdutosTabela = 0;
   let somaServicosTabela = 0;
+  let somaServicosAmbientes = 0;
 
-  document.querySelectorAll('#itens-lista tr').forEach(tr => {
-    const ins = tr.querySelectorAll('input');
-    if (!ins || ins.length < 10) return;
-    const desc   = (ins[1].value || '').trim();
-    const rawQtd = ins[0].value.trim();
-    const qtd    = rawQtd === '' ? 1 : (parseNum(rawQtd) || 0);
-    const alt    = parseNum(ins[3].value);
-    const larg   = parseNum(ins[4].value);
-    const v_m2   = parseNum(ins[6].value);
-    const v_unit = parseNum(ins[7].value);
+  orcAmbientes.forEach(amb => {
+    let ambProd = 0;
+    let ambServ = 0;
+    document.querySelectorAll(`#amb-itens-${amb.id} tr`).forEach(tr => {
+      const ins = tr.querySelectorAll('input');
+      if (!ins || ins.length < 10) return;
+      const desc   = (ins[1].value || '').trim();
+      const rawQtd = ins[0].value.trim();
+      const qtd    = rawQtd === '' ? 1 : (parseNum(rawQtd) || 0);
+      const alt    = parseNum(ins[3].value);
+      const larg   = parseNum(ins[4].value);
+      const v_m2   = parseNum(ins[6].value);
+      const v_unit = parseNum(ins[7].value);
 
-    const m2 = alt * larg;
-    const sub_m2 = m2 > 0 ? (m2 * v_m2) : 0;
+      const m2 = alt * larg;
+      const sub_m2 = m2 > 0 ? (m2 * v_m2) : 0;
 
-    let lineTotal = 0;
-    if (sub_m2 > 0 && v_unit > 0) {
-      lineTotal = qtd * (sub_m2 + v_unit);
-    } else if (sub_m2 > 0) {
-      lineTotal = qtd * sub_m2;
-    } else if (v_unit > 0) {
-      lineTotal = qtd * v_unit;
-    }
+      let lineTotal = 0;
+      if (sub_m2 > 0 && v_unit > 0) {
+        lineTotal = qtd * (sub_m2 + v_unit);
+      } else if (sub_m2 > 0) {
+        lineTotal = qtd * sub_m2;
+      } else if (v_unit > 0) {
+        lineTotal = qtd * v_unit;
+      }
 
-    if (isDescricaoServico(desc)) {
-      somaServicosTabela += lineTotal;
-    } else {
-      somaProdutosTabela += lineTotal;
-    }
+      if (isDescricaoServico(desc)) {
+        ambServ += lineTotal;
+        somaServicosTabela += lineTotal;
+      } else {
+        ambProd += lineTotal;
+        somaProdutosTabela += lineTotal;
+      }
+    });
+
+    const taxaAmb = Number(amb.taxaPercent) || 0;
+    const ambServFinal = (taxaAmb > 0 && ambProd > 0) ? (ambProd * (taxaAmb / 100)) + ambServ : ambServ;
+    somaServicosAmbientes += ambServFinal;
+
+    const elAmbProd = document.getElementById('amb-prod-' + amb.id);
+    const elAmbServ = document.getElementById('amb-serv-' + amb.id);
+    const elAmbTot  = document.getElementById('amb-tot-' + amb.id);
+    if (elAmbProd) elAmbProd.textContent = 'R$ ' + formatarValorPtBr(ambProd);
+    if (elAmbServ) elAmbServ.textContent = 'R$ ' + formatarValorPtBr(ambServFinal);
+    if (elAmbTot)  elAmbTot.textContent  = 'R$ ' + formatarValorPtBr(ambProd + ambServFinal);
   });
 
   const elProd = document.getElementById('o-val-produtos');
   const elServ = document.getElementById('o-val-servico');
   const elTaxa = document.getElementById('o-taxa-acrescimo');
 
-  // Atualiza campos de resumo se existirem
   if (elProd) {
     elProd.value = formatarValorPtBr(somaProdutosTabela);
   }
@@ -4777,8 +5471,10 @@ function calcTotal() {
   if (taxaPercent > 0 && somaProdutosTabela > 0) {
     const valServicoCalculado = somaProdutosTabela * (taxaPercent / 100);
     if (elServ) elServ.value = formatarValorPtBr(valServicoCalculado);
-  } else if (somaServicosTabela > 0 && elServ) {
-    elServ.value = formatarValorPtBr(somaServicosTabela);
+  } else if (somaServicosAmbientes > 0 && elServ) {
+    elServ.value = formatarValorPtBr(somaServicosAmbientes);
+  } else if (elServ && somaServicosTabela === 0 && !valoresResumoEditadosManualmente) {
+    elServ.value = '0,00';
   }
 
   return recalcularTotaisGerais('itens');
@@ -4786,24 +5482,27 @@ function calcTotal() {
 
 function getItens() {
   const arr = [];
-  document.querySelectorAll('#itens-lista tr').forEach(tr => {
-    const ins = tr.querySelectorAll('input');
-    if (!ins || ins.length < 10) return;
-    const desc = ins[1].value.trim();
-    if (desc) {
-      arr.push({
-        qtd:    ins[0].value || '1',
-        desc,
-        cor:    ins[2].value.trim(),
-        alt:    ins[3].value || '',
-        larg:   ins[4].value || '',
-        m2:     ins[5].value || '0,00 m²',
-        v_m2:   ins[6].value || '',
-        v_unit: ins[7].value || '',
-        bizt:   ins[8].value.trim(),
-        total:  ins[9].value || 'R$ 0,00'
-      });
-    }
+  orcAmbientes.forEach(amb => {
+    document.querySelectorAll(`#amb-itens-${amb.id} tr`).forEach(tr => {
+      const ins = tr.querySelectorAll('input');
+      if (!ins || ins.length < 10) return;
+      const desc = ins[1].value.trim();
+      if (desc) {
+        arr.push({
+          qtd:      ins[0].value || '1',
+          desc,
+          cor:      ins[2].value.trim(),
+          alt:      ins[3].value || '',
+          larg:     ins[4].value || '',
+          m2:       ins[5].value || '0,00 m²',
+          v_m2:     ins[6].value || '',
+          v_unit:   ins[7].value || '',
+          bizt:     ins[8].value.trim(),
+          total:    ins[9].value || 'R$ 0,00',
+          ambiente: amb.nome
+        });
+      }
+    });
   });
   return arr;
 }
@@ -4848,6 +5547,9 @@ function getOrc() {
     valDesconto: tipoDesconto === 'percent' ? ((valProdutos + valServico + valFrete) * (valDesconto / 100)) : valDesconto,
     tipoDesconto: tipoDesconto,
     valDescontoOrig: valDesconto,
+    ambientes: orcAmbientes.map(a => ({ id: a.id, nome: a.nome, taxaPercent: a.taxaPercent || 0, obs: a.obs || '' })),
+    imagens: orcImagensAnexadas.slice(),
+    rateio: orcRateioCategorias.map(c => ({ ...c })),
     itens:  getItens(),
     data:   new Date().toLocaleDateString('pt-BR')
   };
@@ -5252,6 +5954,7 @@ function salvarOrdem() {
 
 function cancelarEdicaoOs() {
   editandoOsId = null;
+  valoresResumoEditadosManualmente = false;
   document.getElementById('btn-salvar-os').innerHTML = '✅ Salvar Ordem de Serviço';
   document.getElementById('btn-cancelar-os').style.display = 'none';
   const statusBox = document.getElementById('edicao-status-box');
@@ -5265,10 +5968,21 @@ function cancelarEdicaoOs() {
     .forEach(id => { const el=document.getElementById(id); if(el) el.value='0,00'; });
   const elAcrescimoCalc = document.getElementById('o-taxa-acrescimo-calc');
   if (elAcrescimoCalc) elAcrescimoCalc.innerHTML = '= R$ 0,00 em serviço';
-  document.getElementById('itens-lista').innerHTML = '';
-  itemId = 0; addItem();
+
+  orcAmbientes = [];
+  orcAmbienteSeq = 0;
+  orcAmbienteAtivoId = null;
+  orcImagensAnexadas = [];
+  orcRateioCategorias = carregarDirecionamentoRateioSalvo();
+  atualizarResumoImagensOrcamento();
+  atualizarResumoClienteOrc();
+  toggleDadosClienteOrcamento(false);
+
+  itemId = 0;
+  addItem();
   selChip(document.querySelector('.chip'),'À vista');
   atualizarNumeroDisplay();
+  renderRateioProporcional();
 }
 
 function abrirPortalCliente() {
@@ -5280,23 +5994,23 @@ function abrirPortalCliente() {
 }
 
 function abrirPortalFuncionario() {
-  abrirModalLinksFuncionarios();
+  const baseOrigin = window.location.origin;
+  const basePath = window.location.pathname.replace(/\/index\.html$/i, '').replace(/\/$/, '');
+  const lic = (typeof obterLicencaAtiva === 'function') ? obterLicencaAtiva() : { id: 'sdvidros', nome: 'SD Vidros' };
+  const empId = (lic && lic.id) ? lic.id : (localStorage.getItem('sdv_licenca_ativa') || 'sdvidros');
+  const empNome = (lic && lic.nome) ? lic.nome : 'SD Vidros';
+  const url = `${baseOrigin}${basePath}/funcionario.html?selecionar=1&empresa=${encodeURIComponent(empId)}&empNome=${encodeURIComponent(empNome)}`;
+  abrirLinkPortalFuncionario(url);
 }
 
 function abrirModalLinksFuncionarios() {
-  const m = document.getElementById('modal-portal-links-funcionario');
-  if (m) {
-    m.style.display = 'flex';
-    renderizarModalLinksFuncionarios();
-    const busca = document.getElementById('portal-func-busca');
-    if (busca) { busca.value = ''; busca.focus(); }
-  }
+  goTab('configuracao');
+  const busca = document.getElementById('portal-func-busca');
+  if (busca) { busca.value = ''; }
 }
 
-function fecharModalLinksFuncionarios(e) {
-  if (e && e.target && e.target !== document.getElementById('modal-portal-links-funcionario')) return;
-  const m = document.getElementById('modal-portal-links-funcionario');
-  if (m) m.style.display = 'none';
+function fecharModalLinksFuncionarios() {
+  // Painel agora integrado à aba Configuração
 }
 
 function renderizarModalLinksFuncionarios(filtro = '') {
@@ -5563,7 +6277,7 @@ function abrirPortalFuncionarioDireto() {
   const baseOrigin = window.location.origin;
   const basePath = window.location.pathname.replace(/\/index\.html$/i, '').replace(/\/$/, '');
   const licAtivaLink = (typeof obterLicencaAtiva === 'function' ? obterLicencaAtiva() : { id: 'sdvidros', nome: 'SD Vidros' });
-  const listaFuncs = (typeof funcionarios !== 'undefined' && Array.isArray(funcionarios) && funcionarios.length > 0) ? funcionarios : [];
+  const listaFuncs = (typeof funcionariosLista !== 'undefined' && Array.isArray(funcionariosLista) && funcionariosLista.length > 0) ? funcionariosLista : [];
   let url = `${baseOrigin}${basePath}/funcionario.html?portal=funcionario&empresa=${encodeURIComponent(licAtivaLink.id)}&empNome=${encodeURIComponent(licAtivaLink.nome)}`;
   if (listaFuncs.length > 0) {
     const f1 = listaFuncs[0];
@@ -6209,16 +6923,52 @@ function editarOs(id) {
    ['o-end','end'],['o-num','num'],['o-apto','apto'],['o-resp','resp'],
    ['o-prazo','prazo'],['o-garantia','garantia'],['o-obs','obs']
   ].forEach(([fid,key]) => { const el=document.getElementById(fid); if(el) el.value=d[key]||''; });
+  atualizarResumoClienteOrc();
   formaAtual = d.forma||'À vista';
   document.getElementById('forma-outro').value = '';
   document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
   atualizarBadge();
-  document.getElementById('itens-lista').innerHTML = ''; itemId = 0;
+
+  orcAmbientes = [];
+  orcAmbienteSeq = 0;
+  orcAmbienteAtivoId = null;
+  itemId = 0;
+
+  if (Array.isArray(d.ambientes) && d.ambientes.length) {
+    d.ambientes.forEach(a => {
+      const aid = ++orcAmbienteSeq;
+      orcAmbientes.push({ id: aid, nome: a.nome || 'Ambiente', taxaPercent: Number(a.taxaPercent) || 0, obs: a.obs || '' });
+    });
+    orcAmbienteAtivoId = orcAmbientes[0].id;
+    renderizarEstruturaAmbientes();
+  } else {
+    garantirAmbientePadrao();
+  }
+
   if (d.itens && d.itens.length) {
-    d.itens.forEach(it=>addItem(it.desc, it.qtd, it.cor, it.alt, it.larg, it.v_m2, it.v_unit, it.bizt));
+    d.itens.forEach(it => {
+      let targetAmb = orcAmbientes[0];
+      if (it.ambiente) {
+        let found = orcAmbientes.find(a => a.nome === it.ambiente);
+        if (!found) {
+          const aid = ++orcAmbienteSeq;
+          found = { id: aid, nome: it.ambiente, taxaPercent: 0, obs: '' };
+          orcAmbientes.push(found);
+          const cont = document.getElementById('ambientes-lista-container');
+          if (cont) cont.appendChild(criarCardAmbienteDOM(found));
+          atualizarVisibilidadeBotoesRemoverAmbiente();
+        }
+        targetAmb = found;
+      }
+      addItem(it.desc, it.qtd, it.cor, it.alt, it.larg, it.v_m2, it.v_unit, it.bizt, targetAmb ? targetAmb.id : null);
+    });
   } else {
     addItem();
   }
+
+  orcImagensAnexadas = Array.isArray(d.imagens) ? d.imagens.map(im => ({ ...im })) : [];
+  atualizarResumoImagensOrcamento();
+  orcRateioCategorias = (Array.isArray(d.rateio) && d.rateio.length) ? d.rateio.map(c => ({ ...c })) : carregarDirecionamentoRateioSalvo();
 
   // Restaura campos financeiros customizados se houver
   const elProd = document.getElementById('o-val-produtos');
@@ -6475,6 +7225,12 @@ function normalizarDadosParaPdf(orig) {
     apto: d.apto || '',
     resp: d.resp || '',
     itens: Array.isArray(d.itens) ? d.itens : [],
+    imagens: Array.isArray(d.imagens) ? d.imagens : [],
+    valProdutos: d.valProdutos,
+    valServico: d.valServico,
+    valAcrescimo: d.valAcrescimo,
+    valFrete: d.valFrete,
+    valDesconto: d.valDesconto,
     total: d.total || 'R$ 0,00',
     forma: d.forma || '',
     obs: d.obs || '',
@@ -7615,6 +8371,7 @@ function usarCliente(id) {
   document.getElementById('o-nome').value = c.nome||'';
   document.getElementById('o-tel').value = c.whatsapp||'';
   document.getElementById('o-bairro').value = (c.bairro ? c.bairro + ', ' : '') + (c.cidade || 'Itaitinga');
+  atualizarResumoClienteOrc();
   goTab('orcamento');
 }
 
@@ -7660,6 +8417,7 @@ function selecionarClienteModal(id) {
     document.getElementById('o-nome').value = c.nome||'';
     document.getElementById('o-tel').value = c.whatsapp||'';
     document.getElementById('o-bairro').value = (c.bairro ? c.bairro + ', ' : '') + (c.cidade || 'Itaitinga');
+    atualizarResumoClienteOrc();
   }
   document.getElementById('modal-cliente').style.display = 'none';
 }
@@ -10737,6 +11495,49 @@ async function gerarPdfOrcamentoDoc(dados) {
     color: GOLD
   });
 
+  // Página extra com Imagens Anexadas (se houver)
+  if (Array.isArray(dados.imagens) && dados.imagens.length) {
+    let imgPage = pdfDoc.addPage([PAGE_W, PAGE_H]);
+    imgPage.drawRectangle({ x: MARGIN_X, y: PAGE_H - 24, width: CONTENT_W, height: 3.5, color: GOLD });
+    imgPage.drawText(`IMAGENS ANEXADAS - ORÇAMENTO ${numLimpo}`, { x: MARGIN_X, y: PAGE_H - 48, size: 12, font: fontBold, color: DARK });
+    let ix = MARGIN_X;
+    let iy = PAGE_H - 72;
+    const boxW = (CONTENT_W - 14) / 2;
+    const boxH = 195;
+    for (let idx = 0; idx < dados.imagens.length; idx++) {
+      const im = dados.imagens[idx];
+      const url = typeof im === 'string' ? im : (im && im.url);
+      if (!url || !url.startsWith('data:image')) continue;
+      if (iy - boxH < 40) {
+        imgPage = pdfDoc.addPage([PAGE_W, PAGE_H]);
+        iy = PAGE_H - 48;
+        ix = MARGIN_X;
+      }
+      try {
+        const isPng = url.startsWith('data:image/png');
+        const b64 = url.split(',')[1];
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
+        const embedded = isPng ? await pdfDoc.embedPng(bytes) : await pdfDoc.embedJpg(bytes);
+        const dims = embedded.scaleToFit(boxW - 8, boxH - 8);
+        imgPage.drawRectangle({ x: ix, y: iy - boxH, width: boxW, height: boxH, borderColor: BORDER, borderWidth: 0.8, color: WHITE });
+        imgPage.drawImage(embedded, {
+          x: ix + (boxW - dims.width) / 2,
+          y: (iy - boxH) + (boxH - dims.height) / 2,
+          width: dims.width,
+          height: dims.height
+        });
+        if (ix === MARGIN_X) {
+          ix = MARGIN_X + boxW + 14;
+        } else {
+          ix = MARGIN_X;
+          iy -= (boxH + 14);
+        }
+      } catch (_) {}
+    }
+  }
+
   const pdfBytes = await pdfDoc.save();
   return new Blob([pdfBytes], { type: 'application/pdf' });
 }
@@ -10805,6 +11606,12 @@ async function enviarOuBaixarPdfOrcamento(orcObj = null) {
       apto: o.apto || '',
       resp: o.resp || '',
       itens: o.itens || [],
+      imagens: o.imagens || [],
+      valProdutos: o.valProdutos,
+      valServico: o.valServico,
+      valAcrescimo: o.valAcrescimo,
+      valFrete: o.valFrete,
+      valDesconto: o.valDesconto,
       total: o.total || '',
       forma: o.forma || '',
       obs: o.obs || '',
@@ -10959,9 +11766,15 @@ window.addEventListener('DOMContentLoaded', function() {
   aplicarLicencaVisual(licAtiva);
   recarregarDadosEmpresaAtiva();
 
-  document.getElementById('itens-lista').innerHTML = '';
-  itemId = 0; addItem();
+  orcAmbientes = [];
+  orcAmbienteSeq = 0;
+  orcAmbienteAtivoId = null;
+  itemId = 0;
+  addItem();
   atualizarNumeroDisplay();
+  atualizarResumoImagensOrcamento();
+  renderRateioProporcional();
+  renderizarModalLinksFuncionarios();
 
   iniciarRelogioPonto();
   atualizarSelectColaboradoresPonto();

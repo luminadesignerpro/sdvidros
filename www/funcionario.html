@@ -4986,6 +4986,16 @@
       const paramCargoUrl = urlParams.get('cargo') || 'Colaborador';
       const paramPortal = (urlParams.get('portal') || urlParams.get('modo') || '').toLowerCase();
       const paramInstalarUrl = urlParams.get('instalar') === '1';
+      const paramSelecionar = urlParams.get('selecionar') === '1';
+
+      if (paramSelecionar) {
+        const vPort = document.getElementById('view-portal');
+        const vLog = document.getElementById('view-login');
+        if (vPort) vPort.style.display = 'none';
+        if (vLog) vLog.style.display = 'block';
+        popularSelectFuncionariosLogin();
+        return;
+      }
 
       // Se veio com parâmetros de funcionário ou portal=funcionario, LIMPA qualquer flag de deslogar!
       if (paramNomeUrl || paramFuncIdUrl || paramPortal === 'funcionario') {
