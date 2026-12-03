@@ -10226,6 +10226,262 @@ function recusarValeAdmin(valeId) {
   v.status = 'Recusado';
   var agora = new Date();
   v.dataRecusa = agora.toLocaleDateString('pt-BR') + ' às ' + String(agora.getHours()).padStart(2,'0') + ':' + String(agora.getMinutes()).padStart(2,'0');
+  v.motivoRecusa = motivo.trim() || 'Não autorizado nesta data';
+  v.recusadoPor = 'Administração';
+  v.notificadoAoColab = false; // ativa notificação no portal do colaborador!
+
+  salvarValesNoStorage(vales);
+  renderizarValesAdmin();
+  fecharModalNotificacaoFimExpediente();
+
+  alert('❌ VALE NÃO APROVADO.\n\nO colaborador ' + v.colaboradorNome + ' foi notificado no portal dele com o motivo informado.');
+}
+
+function excluirValeAdmin(valeId) {
+  if (!confirm('Deseja remover este registro de vale do histórico?')) return;
+  var vales = carregarValesDoStorage();
+  vales = vales.filter(function(x) { return x.id !== valeId; });
+  salvarValesNoStorage(vales);
+  renderizarValesAdmin();
+}
+
+// ── Notificação Automática 10 Minutos Antes do Final do Expediente ──
+var _ultimoAlertaExpedienteDia = '';
+
+function verificarAlarmeFimExpedienteVales() {
+  var vales = carregarValesDoStorage();
+  var pendentes = vales.filter(function(v) { return v.status === 'Pendente'; });
+  if (!pendentes.length) return;
+
+  var agora = new Date();
+  var hojeKey = agora.getFullYear() + '-' + (agora.getMonth()+1) + '-' + agora.getDate();
+  if (_ultimoAlertaExpedienteDia === hojeKey) return; // Já alertou hoje
+
+  // Obter hora de saída da jornada (config alarme ou padrão 17:00)
+  var cfg = (typeof obterConfigAlarmePonto === 'function') ? obterConfigAlarmePonto() : { sai: '17:00' };
+  var horaSaidaStr = cfg.sai || '17:00';
+  var partes = horaSaidaStr.split(':');
+  var horaSai = parseInt(partes[0]) || 17;
+  var minSai = parseInt(partes[1]) || 0;
+
+  var saidaEmMinutos = horaSai * 60 + minSai;
+  var agoraEmMinutos = agora.getHours() * 60 + agora.getMinutes();
+
+  var dif = saidaEmMinutos - agoraEmMinutos;
+
+  // Se faltam entre 0 e 10 minutos para o término da jornada (ou até 30 min após):
+  if (dif <= 10 && dif >= -30) {
+    _ultimoAlertaExpedienteDia = hojeKey;
+    abrirModalNotificacaoFimExpediente(pendentes, horaSaidaStr);
+  }
+}
+
+function abrirModalNotificacaoFimExpediente(pendentes, horaSaidaStr) {
+  if (!pendentes) {
+    var vales = carregarValesDoStorage();
+    pendentes = vales.filter(function(v) { return v.status === 'Pendente'; });
+  }
+  if (!pendentes.length) {
+    alert('Nenhum pedido de vale pendente no momento!');
+    return;
+  }
+
+  var m = document.getElementById('modal-notificacao-fim-expediente-vale');
+  var listaEl = document.getElementById('notif-vales-expediente-lista');
+  if (!m || !listaEl) return;
+
+  tocarSomAlarmeValeExpediente();
+
+  var html = '';
+  pendentes.forEach(function(v) {
+    var valNum = Number(v.valor || 0);
+    html += '<div style="background:rgba(255,255,255,0.05);border:1px solid rgba(245,158,11,0.4);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">' +
+      '<div>' +
+        '<div style="font-weight:900;font-size:13.5px;color:#fff;">' + esc(v.colaboradorNome || 'Colaborador') + ' · <span style="color:#facc15;">R$ ' + valNum.toFixed(2).replace('.', ',') + '</span></div>' +
+        '<div style="font-size:11px;color:#cbd5e1;margin-top:2px;">🔑 Pix: <strong>' + esc(v.pix || '--') + '</strong>' + (v.motivo ? ' · ' + esc(v.motivo) : '') + '</div>' +
+      '</div>' +
+      '<div style="display:flex;gap:6px;">' +
+        '<button type="button" class="btn btn-primary btn-sm" onclick="aprovarValeAdmin(\'' + v.id + '\')" style="background:linear-gradient(135deg,#10b981,#059669);border-color:#10b981;font-weight:900;padding:6px 12px;font-size:11px;">' +
+          '✅ Aprovar' +
+        '</button>' +
+        '<button type="button" class="btn btn-sec btn-sm" onclick="recusarValeAdmin(\'' + v.id + '\')" style="background:rgba(239,68,68,0.2);border-color:#ef4444;color:#fca5a5;font-weight:800;padding:6px 10px;font-size:11px;">' +
+          '❌ Não' +
+        '</button>' +
+      '</div>' +
+    '</div>';
+  });
+
+  listaEl.innerHTML = html;
+  m.style.display = 'flex';
+}
+
+function fecharModalNotificacaoFimExpediente() {
+  var m = document.getElementById('modal-notificacao-fim-expediente-vale');
+  if (m) m.style.display = 'none';
+}
+
+function irParaAbaPontoEVales() {
+  fecharModalNotificacaoFimExpediente();
+  goTab('ponto');
+  setTimeout(function() {
+    var card = document.getElementById('card-vales-solicitados-admin');
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 100);
+}
+
+function dispararTesteAlarmeFimExpediente() {
+  var vales = carregarValesDoStorage();
+  var pendentes = vales.filter(function(v) { return v.status === 'Pendente'; });
+  if (!pendentes.length) {
+    pendentes = [{
+      id: 'vale_teste_' + Date.now(),
+      colaboradorNome: 'Samuel David',
+      valor: 300,
+      pix: '(85) 99611-9824',
+      motivo: 'Adiantamento salarial semanal',
+      data: new Date().toLocaleDateString('pt-BR'),
+      hora: '17:00',
+      status: 'Pendente'
+    }];
+  }
+  abrirModalNotificacaoFimExpediente(pendentes, '17:00');
+}
+
+function tocarSomAlarmeValeExpediente() {
+  try {
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    var ctx = new AudioCtx();
+    [523.25, 659.25, 783.99, 1046.50].forEach(function(freq, i) {
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.12);
+      gain.gain.setValueAtTime(0.25, ctx.currentTime + i * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.3);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.12);
+      osc.stop(ctx.currentTime + i * 0.12 + 0.35);
+    });
+  } catch(_) {}
+}
+
+window.addEventListener('storage', function(e) {
+  if (e.key === 'sdv_pedidos_vale') {
+    renderizarValesAdmin();
+  }
+});
+
+// Executa na inicialização
+setTimeout(renderizarValesAdmin, 500);
+//  CONTRACTS
+// ══════════════════════════════════════════════
+function renderSelectContratos() {
+  const sel = document.getElementById('sel-orcamento-contrato');
+  if (!sel) return;
+  if (!historico.length) { sel.innerHTML = '<option value="">-- Nenhuma OS salva --</option>'; return; }
+  sel.innerHTML = '<option value="">-- Selecione uma Ordem de Serviço --</option>' +
+    historico.slice().reverse().map(o=>`<option value="${o.id}">${o.numero} – ${o.nome||'Cliente sem nome'} (${o.total})</option>`).join('');
+}
+
+function montarTextoContrato(d) {
+  const lic = obterLicencaAtiva();
+  const hoje = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+  const endCliente = [d.end, d.num, d.apto, d.bairro].filter(Boolean).join(', ');
+  const itensStr = (d.itens || []).map((it, i) => {
+    let detalhe = '';
+    if (it.alt && it.larg) detalhe += ` [Dimensões: ${it.alt}m x ${it.larg}m = ${it.m2}]`;
+    if (it.cor) detalhe += ` [Cor: ${it.cor}]`;
+    if (it.bizt) detalhe += ` [Lapidação/Bizotê: ${it.bizt}]`;
+    return `  ${i + 1}. ${it.desc}${detalhe} - Qtd: ${it.qtd} - Total: ${it.total}`;
+  }).join('\n') || '  (itens não especificados)';
+
+  const ehMoveis = (lic.tipoContrato === 'moveis' || (lic.segmento && lic.segmento.toLowerCase().includes('móveis')));
+  const ramoDesc = ehMoveis ? 'marcenaria sob medida e móveis planejados' : 'vidraçaria, esquadrias e vidros temperados';
+
+  return `CONTRATO DE PRESTAÇÃO DE SERVIÇOS
+N° ${d.numero}
+${lic.cidade || 'Itaitinga - CE'}, ${hoje}
+
+══════════════════════════════════════════════════════════════
+
+CONTRATADA:
+Razão Social.....: ${lic.nome || 'SD Vidros'}
+Segmento.........: ${lic.segmento || 'Alumínio & Vidraçaria'}
+WhatsApp.........: ${lic.telefone || '(85) 99611-9824'}
+Cidade...........: ${lic.cidade || 'Itaitinga - CE'}
+${lic.cnpj ? 'CNPJ.............: ' + lic.cnpj + '\n' : ''}Chave Licença....: ${lic.chaveLicenca || 'OFICIAL-VIP'}
+
+CONTRATANTE (CLIENTE):
+Nome.............: ${d.nome || 'Não informado'}
+${d.cnpj ? 'CPF/CNPJ.........: ' + d.cnpj + '\n' : ''}WhatsApp/Tel.....: ${d.tel || 'Não informado'}
+Endereço.........: ${endCliente || 'Não informado'}
+${d.resp ? 'Responsável......: ' + d.resp : ''}
+
+══════════════════════════════════════════════════════════════
+
+CLÁUSULA 1ª – DO OBJETO
+
+A CONTRATADA obriga-se a fornecer, produzir e instalar ao CONTRATANTE os seguintes
+serviços de ${ramoDesc}:
+
+${itensStr}
+
+══════════════════════════════════════════════════════════════
+
+CLÁUSULA 2ª – DO VALOR E FORMA DE PAGAMENTO
+
+Valor Total: ${d.total || 'R$ 0,00'}
+Forma de Pagamento: ${d.forma || 'À vista'}
+${d.obs ? '\nObservações: ' + d.obs : ''}
+
+A CONTRATANTE efetuará o pagamento conforme a forma descrita acima.
+Chave Pix para pagamento: ${lic.pix || '(85) 99611-9824'}
+
+══════════════════════════════════════════════════════════════
+
+CLÁUSULA 3ª – DO PRAZO DE ENTREGA E EXECUÇÃO
+
+O prazo para execução e entrega dos serviços é de ${d.prazo || 'a combinar'},
+contados a partir da confirmação do pagamento/sinal e da aprovação de
+todos os detalhes técnicos do projeto.
+
+══════════════════════════════════════════════════════════════
+
+CLÁUSULA 4ª – DA GARANTIA
+
+A CONTRATADA oferece garantia de ${d.garantia || '1 (um) ano'} contra defeitos de
+fabricação e montagem, excluindo danos causados por mau uso, vandalismo,
+acidentes ou fenômenos naturais.
+
+══════════════════════════════════════════════════════════════
+
+CLÁUSULA 5ª – DAS OBRIGAÇÕES DAS PARTES
+
+5.1 – A CONTRATADA executará os serviços com materiais de alta qualidade e mão de obra especializada;
+5.2 – A CONTRATANTE garantirá o acesso ao local nos dias combinados e efetuará o pagamento acordado.
+
+══════════════════════════════════════════════════════════════
+
+${lic.cidade || 'Itaitinga - CE'}, ${hoje}
+
+
+_________________________________________________
+CONTRATADA: ${lic.nome || 'SD Vidros'}
+WhatsApp: ${lic.telefone || '(85) 99611-9824'}
+
+
+_________________________________________________
+CONTRATANTE: ${d.nome || '_______________________________'}
+WhatsApp: ${d.tel || '_________________________________'}`;
+}
+
+function gerarContrato() {
+  const id = document.getElementById('sel-orcamento-contrato').value;
+  if (!id) { alert('Selecione uma Ordem de Serviço para gerar o contrato.'); return; }
+  const os = historico.find(x => String(x.id) === String(id));
+  if (!os || !os.dados) { alert('Dados da OS não encontrados.'); return; }
   const btn = document.getElementById('btn-gerar-contrato');
   const spinner = document.getElementById('contrato-spinner');
   const btnTxt = document.getElementById('contrato-btn-text');
